@@ -1,6 +1,6 @@
 # 4LNsz — Portfolio
 
-Single-page portfolio. Vanilla JS, Vite, GSAP + ScrollTrigger.
+Single-page portfolio. Vanilla JS and Vite, no runtime library.
 Dark and light themes, PT/EN with automatic detection. Fonts are served
 from the site itself; it calls no other host.
 
@@ -34,6 +34,7 @@ The workflow figures out the base path on its own: a repo named
 | Colours, themes | `src/styles/tokens.css` |
 | Animation timing | `src/motion/` |
 | The logo | `brand/src/build.mjs`; see `brand/README.md` |
+| The CV | `cv/content.mjs`, then `node cv/build.mjs` |
 
 Adding a language: copy a file in `src/content/locales/`, translate it, set
 `__meta.order`. It shows up in the switcher by itself.

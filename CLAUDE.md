@@ -58,9 +58,17 @@ brand/                  the mark as files, for use outside this page;
                         README.md is the usage sheet
   social/               profile covers and link cards, as PNG
   png/                  the marks and lockups as transparent PNG
+  pdf/                  the same as vector PDF, for a printer
+  guia-da-marca.pdf     the brand on ten pages, in Portuguese, for Alan
   src/build.mjs         writes every vector in brand/ from one geometry
   src/letters.mjs       outlines the lockups' lettering into letters.json
+  src/export.mjs        writes pdf/, and the seal and the icon in png/
+  src/guide.mjs         writes guia-da-marca.pdf
+  src/print.mjs         HTML to PDF or PNG through the installed Chrome
   src/*.html            the pages the rasters are captured from
+cv/
+  content.mjs           the CV's own sentences: his LinkedIn profile, verbatim
+  build.mjs             writes public/cv-*.pdf from it and from the locales
 src/
   main.js               boot + render pipeline
   config.js             identity: contact channels, timezone, GitHub URL
@@ -183,16 +191,18 @@ them spend the one colour whose meaning the page depends on.
 act goes dashed. Work is a solid run in the career diagram and study a
 hollow one. This is what lets the mark, and the page, work in one ink.
 
-**Never use `gsap.from()`.** Use `gsap.fromTo()` with explicit start and
-end values. `from` reads the element's current value as the destination —
-and `.rv` pre-sets `opacity: 0` in CSS, so `from({opacity: 0})` silently
-animates 0 → 0 and the element never appears. This bug already shipped
-once.
+**No animation library.** GSAP and ScrollTrigger were 45 of the page's
+64 KB of script, gzipped, for one fade on scroll and the half-turn of
+the theme icon. They came out on 2026-12-27, with Alan's go-ahead, and
+the page looks and behaves the same: an IntersectionObserver says when a
+row is reached, two classes and the keyframes in base.css do the rest. On
+a performance engineer's page that weight was an argument against him.
+CSS moves things here, and the observer is the only script it needs.
 
 **Never write a fact Alan did not supply.** Every claim in
 `content/locales/*.js` — a technology, a job title, a date, a
-capability, a sentence in his voice — must trace to the LinkedIn CV,
-to github.com/4LNsz, or to something Alan stated directly. The locale
+capability, a sentence in his voice — must trace to the LinkedIn CV
+(its text is kept in `cv/content.mjs`), to github.com/4LNsz, or to something Alan stated directly. The locale
 files carry `[CV]` / `[GH]` / `[AL]` markers saying which. A fourth
 marker, `[SIM]`, is for captions that describe what `motion/field.js`
 does: they are about the page, not about him, and they have to change
@@ -234,7 +244,7 @@ cell. Nothing is written to balance it.
 `content/locales/*.js` and reaches the DOM through a `data-i18n`
 attribute (or `data-i18n-attr="attr:key"` for attributes like
 `aria-label`). `applyI18n()` only sets `textContent`; it never rebuilds
-the DOM, which is what lets GSAP survive a language switch. Identity
+the DOM, which is what keeps a settled row settled. Identity
 data that isn't prose — contact channels, handles, URLs — lives in
 `config.js`. The exceptions are proper nouns that are the same in every
 language: "Alan Sena", "CV", "GitHub", "PDF".
@@ -416,6 +426,16 @@ phone), 4:5, in one tone. It has to be a photograph of Alan, not an
 image generated from one: on a page whose argument is that nothing on
 it is invented, a generated face would be the one thing that is.
 
+**Change the CV.** `node cv/build.mjs` writes both PDFs; it needs
+`npm ci` and an installed Chrome or Edge. Roles, companies, dates, the
+stack, the languages, the certificates and the contacts are read from
+the locale files and `config.js`, so change them there and run it: the
+page and the CV cannot disagree. A new job also needs its sentences in
+`cv/content.mjs`, in both languages, and the script stops until they
+exist. It carries the contacts the page carries and no others. Keep the
+text extractable (one column, real type, labels tracked no wider than
+they are): the first reader of a CV is often software.
+
 **Add a contact channel.** One object in `SITE.channels` in `config.js`.
 The table wraps and the last row stretches, so the count absorbs it with
 no CSS change. Set `mono: true` for long, machine-ish values (an
@@ -435,7 +455,8 @@ graphite, the deep one on rhodium. Then re-compute the contrast table, and
 update the hex values in the files that cannot read the tokens: the `C`
 table in `brand/src/build.mjs` (then run it), and the hand-written
 `brand/src/og.html`, `social.html` and `touch-icon.html` (then
-re-capture them, and `brand/png/`).
+re-capture them, and `brand/png/`). Then run `brand/src/export.mjs`,
+`brand/src/guide.mjs` and `cv/build.mjs`, which read the tokens.
 
 **Retune motion.** Durations and easings live in `motion/`.
 
@@ -535,13 +556,13 @@ together:
   one of them an implicit column. `.src` did exactly that to the
   Trajetória rows on phones; it is scoped to `.part` now.
 - The first screen's entrance is CSS keyframes (`html.intro` in
-  base.css), not a GSAP timeline. A script timeline runs on the main
+  base.css), not a script timeline. A script timeline runs on the main
   thread, which is the busiest thing on the page in that second; opacity
   and transform keyframes run on the compositor and keep their pace.
   Measured by main-thread frames the two look the same, because that
   measure cannot see the compositor; the difference is that the CSS one
   does not stall when the main thread does. The scroll reveals below
-  are still GSAP.
+  use the same keyframes.
 - In the simulation, a grid of reused typed arrays was tried for the
   neighbour search and measured in the browser against the array of
   arrays it would have replaced: no faster, slightly slower if anything.
@@ -581,9 +602,13 @@ together:
   profiles; it says nothing the page does not.
   `--header-h` feeds the hero's top padding and every section's
   `scroll-margin-top`; change it there, not per component.
-- `ScrollTrigger.refresh()` must follow any DOM change that alters height.
-  The resize handler debounces it and ignores height-only changes on
-  touch, where the collapsing address bar fires resize mid-scroll.
+- The reveal observer's top margin is 100000px on purpose. It makes "is
+  intersecting" mean "its top is above the reveal line, on screen or
+  not"; with an ordinary margin, a jump to #contact leaves every row it
+  flew over invisible until someone scrolls back up to it.
+- `#theme svg` keeps its transition through `html.theming` with an
+  `!important` of its own. That class holds every other transition off
+  while a theme lands, and the icon turning is the answer to the press.
 - Hover styling is wrapped in `@media (hover: hover)`, every rule of it,
   `:focus-visible` beside it outside. On touch, `:hover` latches after a
   tap and the element stays lit until you tap elsewhere. A tap's
@@ -591,10 +616,10 @@ together:
   applied at once (`transition-duration: 0s`), easing back on release.
   The browser's own tap flash is off, and main.js keeps one empty
   `touchstart` listener because iOS Safari ignores `:active` without one.
-- `buildScroll()` kills the old reveals on a rebuild; it never reverts
-  them. `revert()` put every finished row back to its pre-state, so a
-  language switch blanked the row being read for a second while all the
-  rows above it replayed. Rows already passed (above the viewport on
+- `buildScroll()` replaces its observer on a rebuild and touches no row.
+  It once put every finished row back to its pre-state, so a language
+  switch blanked the row being read for a second while all the rows
+  above it replayed. Rows already passed (above the viewport on
   the first build, above the reveal line on a rebuild) are set straight
   to their end state, and a batch's stagger is capped at 0.3s in total,
   so a link straight to #path does not open on an empty section.
@@ -624,7 +649,7 @@ together:
   script now watches for that. Three classes on `<html>` carry the state:
   `js` (a script is coming; pre-states apply), `ready` (main.js has
   rendered the page; set right after the first `render()`), `settled`
-  (everything at rest, whatever GSAP wrote inline). If the bundle fails
+  (everything at rest, whatever has been reached). If the bundle fails
   to load, throws while starting, or is silent for four seconds, `js`
   comes off: before `ready` that shows the static card, after it the
   whole page plus `settled`. `main.js` ends with `window.__boot?.()`,

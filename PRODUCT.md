@@ -2,8 +2,8 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Source markers, same as `src/content/locales/*.js`: `[CV]` LinkedIn CV
-export, `[GH]` github.com/4LNsz, `[AL]` stated directly by Alan,
+Source markers, same as `src/content/locales/*.js`: `[CV]` LinkedIn CV,
+kept in `cv/content.mjs`, `[GH]` github.com/4LNsz, `[AL]` stated directly by Alan,
 `[REPO]` observed in this codebase and not separately confirmed.
 
 ## Platform
@@ -56,7 +56,7 @@ The page demonstrates performance instead of claiming it `[REPO]`.
 
 ## Capabilities and Constraints
 
-- Vanilla JS, Vite, GSAP + ScrollTrigger. npm only. No preloader and no
+- Vanilla JS and Vite, with no animation library. npm only. No preloader and no
   smooth-scroll library — both were removed at Alan's request.
 - **Every fact traces to `[CV]`, `[GH]` or `[AL]`.** Nothing is inferred
   to fill a layout. This has gone wrong three times; see CLAUDE.md.
@@ -134,7 +134,8 @@ Undecided, and not to be invented:
 
 ## Evidence on Hand
 
-- `public/cv-alan-sena-pt-br.pdf`, `public/cv-alan-sena-en.pdf`.
+- `public/cv-alan-sena-pt-br.pdf`, `public/cv-alan-sena-en.pdf`,
+  written by `cv/build.mjs`.
 - github.com/4LNsz.
 - `src/content/locales/pt.js` and `en.js`, every line source-marked.
 - `src/motion/field.js` — the live simulation and its measured readout.

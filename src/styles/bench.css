@@ -3,7 +3,7 @@
    beside it, and what came out. The table is the figure's key as well:
    a sample of each line heads its column. */
 
-.bn__say { max-width: 40em; line-height: 1.52; text-wrap: pretty; }
+.bn__say { max-width: 34em; line-height: 1.52; text-wrap: pretty; }
 
 .bn__well {
   display: grid;

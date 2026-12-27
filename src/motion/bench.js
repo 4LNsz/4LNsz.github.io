@@ -17,7 +17,8 @@ export function initBench() {
   if (!section || !window.Worker) return section?.remove();
 
   let sizes = []; // every size this run will measure
-  let rows = [];  // the ones it has
+  let rows = [];  // the ones it has; a second pass may better them
+  let at = -1;    // the one being measured
   let worker = null;
   let on = -1;    // the row under the pointer
 
@@ -33,7 +34,7 @@ export function initBench() {
     worker.onmessage = ({ data }) => {
       if (data.sizes) sizes = data.sizes;
       else if (data.done) stop();
-      else rows.push(data);
+      else rows[(at = data.at)] = data.row;
       paint();
     };
     // Nothing measured is nothing to show: the figure leaves the page
@@ -61,7 +62,7 @@ export function initBench() {
       const r = rows[i];
       const cells = [sizes[i] ? whole.format(sizes[i]) : "–", r ? ms(r.all) : "–", r ? ms(r.grid) : "–"];
       cells.forEach((text, k) => (tr.cells[k].textContent = text));
-      tr.classList.toggle("now", Boolean(worker) && i === rows.length - 1);
+      tr.classList.toggle("now", Boolean(worker) && i === at);
       tr.classList.toggle("on", i === on);
     });
 
@@ -125,7 +126,7 @@ export function initBench() {
     const line = (key) => `M${x(0)} ${y(0)}` + rows.map((r) => `L${x(r.n)} ${y(r[key])}`).join("");
     for (const key of ["all", "grid"]) svgEl(svg, "path", { class: key, d: line(key) });
     rows.forEach((r, i) => {
-      const now = worker && i === rows.length - 1 ? " now" : "";
+      const now = worker && i === at ? " now" : "";
       for (const key of ["all", "grid"]) svgEl(svg, "circle", { class: key + now, cx: x(r.n), cy: y(r[key]), r: 4.5 });
     });
 

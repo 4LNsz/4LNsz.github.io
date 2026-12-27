@@ -24,10 +24,13 @@ const REACH = Math.sqrt(AREA_PER_AGENT) * LINK_SPACING_FACTOR;
 /* A browser reports time in steps as coarse as a millisecond, and the
    grid answers in a fraction of one. So a search is run over and over
    until a batch has taken at least this long, and the time shared out.
-   The figure is the median of a few batches: a mean takes in whatever
-   else the machine stopped to do. */
+   The figure is the cheapest of the batches. Nothing makes a search run
+   faster than it can; whatever else the machine stopped to do only makes
+   it slower. An interruption can outlast every batch of one size, so the
+   sizes are gone through twice, and each keeps its better time. */
 const BATCH_MS = 8;
-const BATCHES = 5;
+const BATCHES = 3;
+const PASSES = 2;
 
 function place(n) {
   const side = Math.sqrt(n * AREA_PER_AGENT);
@@ -39,7 +42,7 @@ function place(n) {
 function time(search) {
   let pairs = 0;
   const visit = () => { pairs++; };
-  const costs = [];
+  let ms = Infinity;
   for (let b = 0; b < BATCHES; b++) {
     const t0 = performance.now();
     let runs = 0, spent = 0;
@@ -49,10 +52,9 @@ function time(search) {
       runs++;
       spent = performance.now() - t0;
     } while (spent < BATCH_MS);
-    costs.push(spent / runs);
+    ms = Math.min(ms, spent / runs);
   }
-  costs.sort((a, b) => a - b);
-  return { ms: costs[BATCHES >> 1], pairs };
+  return { ms, pairs };
 }
 
 const measure = (n) => {
@@ -74,5 +76,13 @@ const step = Math.max(100, Math.ceil((crossing * PAST) / BENCH_ROWS / 100) * 100
 const sizes = Array.from({ length: BENCH_ROWS }, (_, i) => step * (i + 1));
 
 postMessage({ sizes });
-for (const n of sizes) postMessage(measure(n));
+const best = [];
+for (let pass = 0; pass < PASSES; pass++) {
+  sizes.forEach((n, i) => {
+    const row = measure(n);
+    const was = best[i] ?? row;
+    best[i] = { ...row, all: Math.min(row.all, was.all), grid: Math.min(row.grid, was.grid) };
+    postMessage({ at: i, row: best[i] });
+  });
+}
 postMessage({ done: true });

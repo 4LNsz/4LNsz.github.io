@@ -588,8 +588,11 @@ them that did not depend on a client's code.
   the grid is quadratic too, only cheaper, and the caption would be wrong.
 - **The two searches must agree.** The worker throws if they count
   different pairs, and with no rows measured the section leaves the page.
-- A cost is the median of five batches of at least 8 ms: the clock is as
-  coarse as 1 ms in some browsers, and a mean takes in interruptions.
+- A cost is the cheapest of its batches, over two passes through the
+  sizes. A batch lasts at least 8 ms, because the clock is as coarse as
+  1 ms in some browsers; the cheapest, because other work only ever makes
+  a search slower. A median of one pass still drew a dip in the curve
+  when the machine was busy for longer than one size took.
 - The eight rows are in the HTML from the start, empty, so nothing moves
   when the figures arrive.
 - Ruby is the size being measured. When the run ends, none is left.

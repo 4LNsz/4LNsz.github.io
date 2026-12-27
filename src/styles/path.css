@@ -47,7 +47,7 @@
 .rec__when { font: 600 1.1875rem/1.25 var(--f-label); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
 .rec__who b { display: block; font: 700 1.3125rem/1.15 var(--f-label); letter-spacing: 0.04em; text-transform: uppercase; }
 .rec__who small { display: block; margin-top: 4px; font: 600 1.125rem/1.2 var(--f-label); letter-spacing: 0.03em; color: var(--signal); }
-.rec__note { max-width: 44em; font-size: 1.0625rem; line-height: 1.46; color: var(--fg-muted); text-wrap: pretty; }
+.rec__note { max-width: 35em; font-size: 1.0625rem; line-height: 1.46; color: var(--fg-muted); text-wrap: pretty; }
 
 /* ── the CV ──────────────────────────────────────────────── */
 .cv-row { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }

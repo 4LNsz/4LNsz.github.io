@@ -32,6 +32,7 @@ const REACH = Math.sqrt(AREA_PER_AGENT) * LINK_SPACING_FACTOR;
 const BATCH_MS = 8;
 const BATCHES = 3;
 const PASSES = 2;
+const AGAIN = 4;
 
 function place(n) {
   const side = Math.sqrt(n * AREA_PER_AGENT);
@@ -40,7 +41,7 @@ function place(n) {
 }
 
 /** What one search costs, and how many pairs it found. */
-function time(search) {
+function cost(search) {
   let pairs = 0;
   const visit = () => { pairs++; };
   let ms = Infinity;
@@ -60,8 +61,8 @@ function time(search) {
 
 const measure = (n) => {
   const { points, side } = place(n);
-  const all = time((visit) => everyPair(points, REACH, visit));
-  const grid = time((visit) => gridPairs(points, REACH, side, visit));
+  const all = cost((visit) => everyPair(points, REACH, visit));
+  const grid = cost((visit) => gridPairs(points, REACH, side, visit));
   // Two answers to one question. If they ever differ the figure is worth
   // nothing, and it is better not drawn.
   if (all.pairs !== grid.pairs) throw new Error(`The searches disagree at ${n}: ${all.pairs} and ${grid.pairs}`);
@@ -78,15 +79,21 @@ function sizesFrom({ n, all }) {
 /** Both passes over one set of sizes, telling the page as it goes. */
 function run(sizes) {
   const best = [];
+  const time = (n, i) => {
+    const row = measure(n);
+    const was = best[i] ?? row;
+    best[i] = { ...row, all: Math.min(row.all, was.all), grid: Math.min(row.grid, was.grid) };
+    postMessage({ at: i, row: best[i] });
+  };
+
   postMessage({ sizes });
-  for (let pass = 0; pass < PASSES; pass++) {
-    sizes.forEach((n, i) => {
-      const row = measure(n);
-      const was = best[i] ?? row;
-      best[i] = { ...row, all: Math.min(row.all, was.all), grid: Math.min(row.grid, was.grid) };
-      postMessage({ at: i, row: best[i] });
-    });
-  }
+  for (let pass = 0; pass < PASSES; pass++) sizes.forEach(time);
+
+  // More sessions are more work, in both searches. A size that came out
+  // dearer than the one after it was interrupted, not slower, and it
+  // alone is measured again.
+  const off = (i) => i + 1 < best.length && (best[i].all > best[i + 1].all || best[i].grid > best[i + 1].grid);
+  for (let more = 0; more < AGAIN && best.some((_, i) => off(i)); more++) sizes.forEach((n, i) => off(i) && time(n, i));
   return best.at(-1);
 }
 

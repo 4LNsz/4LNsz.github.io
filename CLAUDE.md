@@ -593,8 +593,9 @@ them that did not depend on a client's code.
 - A cost is the cheapest of its batches, over two passes through the
   sizes. A batch lasts at least 8 ms, because the clock is as coarse as
   1 ms in some browsers; the cheapest, because other work only ever makes
-  a search slower. A median of one pass still drew a dip in the curve
-  when the machine was busy for longer than one size took.
+  a search slower. A size that still comes out dearer than the one after
+  it was interrupted, since more sessions are more work, and is measured
+  again; every figure shown is a time that was really taken.
 - The eight rows are in the HTML from the start, empty, so nothing moves
   when the figures arrive.
 - Ruby is the size being measured. When the run ends, none is left.

@@ -7,6 +7,10 @@ foot, as the site does.
 
 ![The usage sheet](sheet.png)
 
+The same rules in Portuguese, with the typefaces, the colours in every
+notation and Alan's details, are a PDF to open, print or send:
+[`guia-da-marca.pdf`](guia-da-marca.pdf).
+
 ## Which file where
 
 | Where | File | Minimum |
@@ -15,6 +19,7 @@ foot, as the site does.
 | Profile covers: LinkedIn, X, Discord | `social/cover-linkedin.png`, `cover-x.png`, `cover-discord.png` | full size |
 | Link cards, repository preview | `social/card-github.png`, `card-square.png` | full size |
 | Where an SVG is refused | `png/`, the marks and lockups on a transparent ground | as the SVG |
+| Print, embroidery, stationery | `pdf/`, the same as vectors on no ground | none |
 | Favicon, app icon, home screen | `icon.svg` | 16 px |
 | Credit inside a resource: NUI, HUD corner | `a-quatro.svg`; under 24 px, `a-quatro-small.svg` | 16 px high |
 | Loading screen | `wordmark.svg`, or `seal.svg` when it stands alone | 20 px high · 48 px |
@@ -141,3 +146,18 @@ draws where the platform lays the profile picture, to check a change
 against; do not capture with it on. The files in `png/` are the vectors
 themselves, each opened at eight times its size and captured with no
 page ground.
+
+Two scripts write the rest, through the Chrome or Edge installed on the
+machine (`CHROME_PATH` names another). Run them after `build.mjs`:
+
+```bash
+node brand/src/export.mjs
+```
+
+```bash
+node brand/src/guide.mjs
+```
+
+The first writes `pdf/`, and the seal and the icon in `png/`. The second
+writes `guia-da-marca.pdf`, whose colours come from the site's tokens and
+whose details come from `src/config.js`.

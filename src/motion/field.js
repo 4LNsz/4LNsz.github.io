@@ -1,5 +1,7 @@
 import { t, meta } from "../core/i18n.js";
 import { reducedMotion } from "../core/env.js";
+import { svgEl } from "../core/svg.js";
+import { AREA_PER_AGENT, BUDGET_MS, LINK_SPACING_FACTOR, gridPairs, prng } from "./neighbours.js";
 
 /**
  * The hero runs an actual simulation, and the sheet is drawn around it.
@@ -35,7 +37,6 @@ import { reducedMotion } from "../core/env.js";
  * visitor sees is reproducible rather than a lucky frame.
  */
 
-const BUDGET_MS = 1000 / 60;   // one frame at 60Hz
 /* Load comes in steps of two fifths of the resting count, up to four
    times it. Both follow the resting count rather than fixed numbers so
    the demo is the same demo on a phone-sized dial, where 150 sessions in
@@ -45,21 +46,14 @@ const LOAD_CEIL = 4;
 const MAX_AGENTS = 1600;       // hard ceiling: the demo must never truly jank
 const SEED = 40426;
 
-/* One session per ~450px² of the disc. Fixing the count instead let a
-   large dial look sparse and a phone-sized one look packed. */
-const AREA_PER_AGENT = 450;
+/* How packed the dial is at rest, one session per AREA_PER_AGENT, is set
+   in neighbours.js, because the bench keeps to the same density. */
 const MIN_AGENTS = 90;
 const MAX_BASE = 380;
 
-/**
- * Link radius as a multiple of the mean spacing at rest, so each session
- * has a handful of neighbours whatever the dial measures.
- *
- * Note it is pinned to the RESTING count, not the live one. Recomputing
- * as load is added would hold the pair count flat, and the whole point
- * of adding load is that the cost rises.
- */
-const LINK_SPACING_FACTOR = 1.3;
+/* The link radius is pinned to the RESTING count, not the live one.
+   Recomputing as load is added would hold the pair count flat, and the
+   whole point of adding load is that the cost rises. */
 const LINK_MIN = 16;
 const LINK_MAX = 90;
 
@@ -96,25 +90,6 @@ const PIN_REACH = 0.3;
 const ARC_REACH_MS = BUDGET_MS / 8;
 
 const TAU = Math.PI * 2;
-const NS = "http://www.w3.org/2000/svg";
-
-/** mulberry32: small, fast, and good enough to place dots. */
-function prng(seed) {
-  return function () {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function svgEl(parent, name, attrs) {
-  const el = document.createElementNS(NS, name);
-  for (const k in attrs) el.setAttribute(k, attrs[k]);
-  parent.appendChild(el);
-  return el;
-}
 
 export function initField() {
   const canvas = document.getElementById("field");
@@ -274,52 +249,19 @@ export function initField() {
   }
 
   /**
-   * Neighbour links via a uniform grid. At 1600 agents the naive
-   * all-pairs sweep is 1.28M comparisons a frame; bucketing by the link
-   * radius and testing only the surrounding cells keeps it proportional
-   * to the agent count instead of its square.
+   * Neighbour links, found on a uniform grid. At 1600 agents the naive
+   * all-pairs sweep is 1.28M comparisons a frame; the search in
+   * neighbours.js looks only next door, and stays proportional to the
+   * agent count instead of its square. The bench further down the page
+   * times the two against each other.
    */
   function drawLinks() {
-    const cell = linkDist;
-    const side = R * 2;
-    const cols = Math.max(1, Math.ceil(side / cell));
-    const grid = new Array(cols * cols);
-
-    for (const a of agents) {
-      const cx = Math.min(cols - 1, Math.max(0, (a.x / cell) | 0));
-      const cy = Math.min(cols - 1, Math.max(0, (a.y / cell) | 0));
-      (grid[cy * cols + cx] ??= []).push(a);
-    }
-
     ctx.lineWidth = 1;
     ctx.beginPath();
-    const maxSq = linkDist * linkDist;
-
-    for (let cy = 0; cy < cols; cy++) {
-      for (let cx = 0; cx < cols; cx++) {
-        const bucket = grid[cy * cols + cx];
-        if (!bucket) continue;
-        // Only forward neighbours, so each pair is visited once.
-        for (let oy = 0; oy <= 1; oy++) {
-          for (let ox = oy === 0 ? 0 : -1; ox <= 1; ox++) {
-            const nx = cx + ox, ny = cy + oy;
-            if (nx < 0 || nx >= cols || ny >= cols) continue;
-            const other = grid[ny * cols + nx];
-            if (!other) continue;
-            const same = ox === 0 && oy === 0;
-            for (let i = 0; i < bucket.length; i++) {
-              for (let j = same ? i + 1 : 0; j < other.length; j++) {
-                const a = bucket[i], b = other[j];
-                const dx = a.x - b.x, dy = a.y - b.y;
-                if (dx * dx + dy * dy > maxSq) continue;
-                ctx.moveTo(a.x, a.y);
-                ctx.lineTo(b.x, b.y);
-              }
-            }
-          }
-        }
-      }
-    }
+    gridPairs(agents, linkDist, R * 2, (a, b) => {
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+    });
 
     // Link radius is pinned to the resting density, so adding sessions
     // multiplies the lines through the same area. Fading them keeps an
@@ -589,21 +531,8 @@ export function initField() {
   /* ── the readout ────────────────────────────────────────── */
   let els = null;
 
-  function buildPanel() {
-    panel.innerHTML = `
-      <div class="instr">
-        <dl>
-          <div><dt data-i18n="hero.hud.sessions"></dt><dd data-role="sessions">0</dd></div>
-          <div><dt data-i18n="hero.hud.tick"></dt><dd><span data-role="tick">0</span><small>ms</small></dd></div>
-          <div><dt data-i18n="hero.hud.jitter"></dt><dd><span data-role="dev">0</span><small>ms</small></dd></div>
-          <div><dt data-i18n="hero.hud.budget"></dt><dd><span data-role="budget">0</span><small>%</small></dd></div>
-        </dl>
-        <div class="instr__btns">
-          <button class="go" type="button" data-role="load" data-i18n="hero.hud.load"></button>
-          <button type="button" data-role="reset" data-i18n="hero.hud.reset"></button>
-        </div>
-      </div>`;
-
+  /** The markup is in index.html, with the words; this finds the places. */
+  function bindPanel() {
     els = Object.fromEntries(
       ["sessions", "tick", "dev", "budget", "load", "reset"].map((k) => [k, panel.querySelector(`[data-role="${k}"]`)])
     );
@@ -852,7 +781,7 @@ export function initField() {
 
   readPalette();
   readFormats();
-  buildPanel();
+  bindPanel();
   resize();
   spawn(baseCount);
   // With no loop to settle it, a single measured frame would be the

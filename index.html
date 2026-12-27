@@ -1,10 +1,12 @@
 <!DOCTYPE html>
+<!-- The template. build/pages.mjs writes the words into it, once per
+     language, from src/content/locales/; none are typed here. -->
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Alan Sena — Engenheiro de Software</title>
-<meta name="description" content="Engenheiro de software back-end. Sistemas de alta concorrência e simulação em tempo real.">
+<title>Alan Sena</title>
+<meta name="description" content="">
 <meta name="author" content="Alan Sena — 4LNsz">
 
 <!-- Kept in sync with --bg by core/theme.js. This is the pre-JS answer,
@@ -15,17 +17,19 @@
 <link rel="mask-icon" href="/favicon.svg" color="#d6ae55">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-<!-- The absolute URLs below are filled in at build time from the
-     SITE_URL environment variable; see vite.config.js. The Pages
-     workflow passes the real deployment URL, so they stay correct
-     whether the site is served from a user page or from /<repo>/. -->
-<link rel="canonical" href="__SITE_URL__">
+<!-- Absolute, because crawlers read these with no page around them. The
+     base comes from the SITE_URL environment variable, which the Pages
+     workflow sets; see vite.config.js. The empty ones are filled in per
+     language by src/prerender.js, which adds the links between the
+     languages after the canonical one. -->
+<link rel="canonical" href="">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="4LNsz">
-<meta property="og:url" content="__SITE_URL__">
-<meta property="og:title" content="Alan Sena — Software Engineer">
-<meta property="og:description" content="Back-end. High-concurrency systems and real-time simulation.">
+<meta property="og:locale" content="">
+<meta property="og:url" content="">
+<meta property="og:title" content="">
+<meta property="og:description" content="">
 <meta property="og:image" content="__SITE_URL__og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -42,52 +46,9 @@
      every reload there opened on an unstyled page with the A-quatro
      filling the window. -->
 <link rel="stylesheet" href="/src/styles/main.css">
-<!-- Set before the first paint, not from the deferred module in
-     src/main.js: base.css hides the hero and every .rv element behind
-     `html.js`, and a module that runs after the browser has already
-     painted would show them settled for one frame and then yank them
-     back down to animate.
-
-     Hiding things on the promise of a script is only safe if the promise
-     can be taken back, so this also watches for the bundle not keeping
-     it. If the bundle fails to load, throws while starting, or has said
-     nothing after four seconds, `js` comes off again and nothing stays
-     hidden: before the page has been rendered that leaves the static
-     card (see vite.config.js); after it, the whole page, at rest.
-     src/main.js calls window.__boot() as its last line to say it made
-     it. A bundle that turns up late simply starts as usual.
-
-     It also sets a saved theme. core/theme.js does that as well, but
-     only once the bundle has run, and a visitor who had chosen light was
-     shown the dark page first, fading across on every load. -->
-<script>
-(function (root) {
-  try {
-    var saved = localStorage.getItem("4lnsz:theme");
-    if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
-  } catch (e) {}
-  var alive = false;
-  function giveUp() {
-    if (alive) return;
-    root.classList.remove("js");
-    if (root.classList.contains("ready")) root.classList.add("settled");
-  }
-  function onError(e) {
-    // A script that could not be fetched reports on its own element; one
-    // that threw reports on the window. Images and stylesheets do not count.
-    var t = e.target;
-    if (t === window || (t && t.tagName === "SCRIPT")) giveUp();
-  }
-  var timer = setTimeout(giveUp, 4000);
-  window.addEventListener("error", onError, true);
-  window.__boot = function () {
-    alive = true;
-    clearTimeout(timer);
-    window.removeEventListener("error", onError, true);
-  };
-  root.classList.add("js");
-})(document.documentElement);
-</script>
+<!-- The theme, the language and the entrance, settled before the first
+     paint by src/head.js. -->
+<!-- __HEAD__ -->
 </head>
 
 <body>
@@ -107,8 +68,9 @@
 
   <nav class="nav" aria-label="Primary">
     <a href="#profile" data-i18n="nav.profile"></a>
-    <a href="#stack" data-i18n="nav.stack"></a>
     <a href="#practice" data-i18n="nav.practice"></a>
+    <a href="#bench" data-i18n="nav.bench"></a>
+    <a href="#stack" data-i18n="nav.stack"></a>
     <a href="#path" data-i18n="nav.path"></a>
     <a href="#contact" data-i18n="nav.contact"></a>
   </nav>
@@ -136,10 +98,6 @@
 
 <main id="main">
 
-<!-- The static card: name, channels and CVs, for a visitor whose script
-     never runs. vite.config.js writes it here from src/config.js. -->
-<!-- __STATIC_CARD__ -->
-
 <!-- ══ HERO · the sheet ══ -->
 <section id="hero">
   <div class="wrap sheet" id="sheet">
@@ -162,7 +120,7 @@
       <!-- The one thing on the page nobody would guess: the field takes
            load where it is pressed. sections/hero.js picks "click" or
            "tap" for the device. -->
-      <figcaption class="dial__hint" id="dial-hint"></figcaption>
+      <figcaption class="dial__hint" id="dial-hint" data-i18n="hero.press.click"></figcaption>
     </figure>
 
     <!-- The three figures that matter, straight under the dial. Shown on
@@ -170,16 +128,16 @@
          further down. Hidden from assistive tech because that readout
          says the same thing, with its controls. -->
     <dl class="mini" id="hero-mini" aria-hidden="true">
-      <div><dt data-i18n="hero.hud.sessions"></dt><dd data-mini="sessions">0</dd></div>
-      <div><dt data-i18n="hero.hud.tick"></dt><dd><span data-mini="tick">0</span><small>ms</small></dd></div>
-      <div><dt data-i18n="hero.hud.budget"></dt><dd><span data-mini="budget">0</span><small>%</small></dd></div>
+      <div><dt data-i18n="hero.hud.sessions"></dt><dd data-mini="sessions">&ndash;</dd></div>
+      <div><dt data-i18n="hero.hud.tick"></dt><dd><span data-mini="tick">&ndash;</span><small>ms</small></dd></div>
+      <div><dt data-i18n="hero.hud.budget"></dt><dd><span data-mini="budget">&ndash;</span><small>%</small></dd></div>
     </dl>
 
     <div class="sheet__r">
       <ol class="callouts callouts--r" id="callouts-b" start="3"></ol>
       <dl class="ficha">
         <div><dt data-i18n="meta.based"></dt><dd data-i18n="hero.based"></dd></div>
-        <div><dt data-i18n="meta.time"></dt><dd id="clock">--:--:--</dd></div>
+        <div class="ficha__now"><dt data-i18n="meta.time"></dt><dd id="clock">--:--:--</dd></div>
       </dl>
       <div class="doors" id="doors"></div>
     </div>
@@ -199,7 +157,22 @@
         <canvas id="trace" aria-hidden="true"></canvas>
         <p class="strip__scale" data-i18n="hero.strip.scale"></p>
       </div>
-      <div class="hero-instr" id="hero-instr"></div>
+      <!-- Filled by motion/field.js, five times a second. Until it has
+           measured something there is nothing to say. -->
+      <div class="hero-instr" id="hero-instr">
+        <div class="instr">
+          <dl>
+            <div><dt data-i18n="hero.hud.sessions"></dt><dd data-role="sessions">&ndash;</dd></div>
+            <div><dt data-i18n="hero.hud.tick"></dt><dd><span data-role="tick">&ndash;</span><small>ms</small></dd></div>
+            <div><dt data-i18n="hero.hud.jitter"></dt><dd><span data-role="dev">&ndash;</span><small>ms</small></dd></div>
+            <div><dt data-i18n="hero.hud.budget"></dt><dd><span data-role="budget">&ndash;</span><small>%</small></dd></div>
+          </dl>
+          <div class="instr__btns">
+            <button class="go" type="button" data-role="load" data-i18n="hero.hud.load"></button>
+            <button type="button" data-role="reset" data-i18n="hero.hud.reset"></button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -213,16 +186,24 @@
   </div>
 </section>
 
-<!-- ══ STACK ══ -->
-<section id="stack" class="wrap sec" aria-labelledby="stack-h">
-  <h2 class="sec-h" id="stack-h" data-i18n="nav.stack"></h2>
-  <div class="parts" id="stack-rows"></div>
-</section>
-
 <!-- ══ ATUAÇÃO ══ -->
 <section id="practice" class="wrap sec" aria-labelledby="practice-h">
   <h2 class="sec-h" id="practice-h" data-i18n="nav.practice"></h2>
   <ul class="funcs" id="practice-rows" role="list"></ul>
+</section>
+
+<!-- ══ BANCADA ══ -->
+<!-- One experiment, run in the visitor's own browser: motion/bench.js
+     times it, sections/bench.js draws it. -->
+<section id="bench" class="wrap sec" aria-labelledby="bench-h">
+  <h2 class="sec-h" id="bench-h" data-i18n="nav.bench"></h2>
+  <div class="bn" id="bench-body"></div>
+</section>
+
+<!-- ══ STACK ══ -->
+<section id="stack" class="wrap sec" aria-labelledby="stack-h">
+  <h2 class="sec-h" id="stack-h" data-i18n="nav.stack"></h2>
+  <div class="parts" id="stack-rows"></div>
 </section>
 
 <!-- ══ TRAJETÓRIA ══ -->
@@ -249,9 +230,10 @@
 
 </main>
 
-<!-- No <noscript> block: with scripting off the inline script in the
-     head never sets `js`, which is the same state a failed bundle is
-     put back into, and the static card above covers both. -->
+<!-- No <noscript> block: with scripting off src/head.js never sets `js`,
+     which is the same state a failed bundle is put back into. The words
+     are here either way; the foot of base.css leaves out the parts that
+     only a script can bring to life. -->
 
 <script type="module" src="/src/main.js"></script>
 </body>

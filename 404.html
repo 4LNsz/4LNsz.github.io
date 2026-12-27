@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- The page GitHub Pages serves for any address that does not exist
-     here, in place of its own. Its words come from the locale files
-     through src/notfound.js, like the home page's; without a script it
-     still carries the 404, the mark and a way back. -->
+     here, in place of its own. A template, like index.html: the words
+     are written in at build time, in the default language, and
+     src/notfound.js changes them for a visitor who reads another. -->
 <title>404 — Alan Sena</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#18150f" id="meta-theme">
@@ -14,15 +14,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/src/styles/main.css">
 <link rel="stylesheet" href="/src/styles/notfound.css">
-<!-- The saved theme before the first paint, as on the home page. -->
-<script>
-(function (root) {
-  try {
-    var saved = localStorage.getItem("4lnsz:theme");
-    if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
-  } catch (e) {}
-})(document.documentElement);
-</script>
+<!-- __HEAD__ -->
 </head>
 
 <body>
@@ -37,7 +29,7 @@
   <p class="nf-code" aria-hidden="true">404</p>
   <h1 class="nf-title" data-i18n="notFound.title"></h1>
   <p class="nf-body" data-i18n="notFound.body"></p>
-  <a class="cv-act cv-act--pri nf-home" href="/"><span data-i18n="notFound.home">4lnsz.github.io</span></a>
+  <a class="cv-act cv-act--pri nf-home" href="/"><span data-i18n="notFound.home"></span></a>
 </main>
 
 <script type="module" src="/src/notfound.js"></script>

@@ -125,67 +125,56 @@ a[data-app].is-opening span.app-wait { display: block; }
 /* A number that changes must not push its neighbours around. */
 .num { font-variant-numeric: tabular-nums; }
 
-/* Pre-animation states. `html.js` is a promise that a script is coming
-   to bring these back; the inline script in index.html that makes it
-   also takes it back if the bundle does not arrive or dies starting up.
+/* ── held back ───────────────────────────────────────────
+   Pre-animation states. `html.js` is a promise that a script is coming
+   to bring these back; src/head.js, which makes it before the first
+   paint, also takes it back if the bundle does not arrive or dies
+   starting up. Without it nothing here applies and the page is at rest.
 
    A row gets `in` when it is reached, which is its resting state, and
-   `rise` with it when it should settle there (motion/choreography.js).
-
-   Two classes put everything at rest whatever has been reached:
-   `reduced`, for a visitor who asked for no motion, and `settled`, for
-   a page whose script broke after it had rendered. */
+   `rise` with it when it should settle there (motion/choreography.js). */
 html.js .rv { opacity: 0; transform: translateY(22px); }
 html.js .rv.in { opacity: 1; transform: none; }
 html.js .rv.rise { --intro-y: 22px; animation: intro-rise 0.8s var(--ease-out) backwards; }
-html:is(.reduced, .settled) .rv { opacity: 1 !important; transform: none !important; }
 
-/* The hero, same contract. `html.js` is set by an inline script in
-   <head>: a deferred module can run after the first paint, which is the
-   frame being protected. */
-html.js .hero-id > *,
-html.js .hero-statement,
-html.js .callouts,
-html.js .ficha,
-html.js .doors,
-html.js .dial,
-html.js .mini,
-html.js .leaders,
-html.js .strip { opacity: 0; }
-html:is(.reduced, .settled) :is(.hero-id > *, .hero-statement, .callouts, .ficha, .doors, .dial, .mini, .leaders, .strip) { opacity: 1 !important; }
+/* The first screen: its words, and its instruments. */
+html.js :is(.hero-id > *, .hero-statement, .callouts, .ficha, .doors),
+html.js :is(.dial, .mini, .strip, .leaders) { opacity: 0; }
 
-/* The first screen arriving (motion/intro.js adds `intro`). Keyframes,
-   not a script timeline, so the compositor runs them while the page is
-   still busy booting. Title, then the figure, then what annotates it;
-   `both` holds each block hidden through its delay and settled after. */
+/* The page was written in one language and this visitor reads another.
+   Its words keep their room but stay out of sight until main.js has
+   changed them. */
+html.relang:not(.ready) :is(main, .nav, .hud) { visibility: hidden; }
+
+/* The first screen arriving. Keyframes, not a script timeline, so the
+   compositor runs them while the page is still busy booting. Title, then
+   the figure, then what annotates it; `both` holds each block hidden
+   through its delay and settled after.
+
+   The words are in the HTML, so they start with the first paint and wait
+   for no script. An instrument has nothing to show until it has measured
+   something, so the four of them wait for `ready`, which main.js adds. */
 @keyframes intro-rise { from { opacity: 0; transform: translateY(var(--intro-y, 20px)); } to { opacity: 1; transform: none; } }
 @keyframes intro-settle { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
 @keyframes intro-fade { from { opacity: 0; } to { opacity: 1; } }
 html.intro .hero-id > * { animation: intro-rise 0.9s var(--ease-out) both; }
 html.intro .hero-id > :nth-child(2) { animation-delay: 0.07s; }
-html.intro .dial { animation: intro-settle 1.1s var(--ease-out) 0.08s both; }
-html.intro .mini { animation: intro-fade 0.8s var(--ease-out) 0.2s both; }
+html.intro.ready .dial { animation: intro-settle 1.1s var(--ease-out) 0.08s both; }
+html.intro.ready .mini { animation: intro-fade 0.8s var(--ease-out) 0.2s both; }
 html.intro :is(.hero-statement, .ficha, .doors) { --intro-y: 16px; animation: intro-rise 0.9s var(--ease-out) 0.22s both; }
 html.intro .ficha { animation-delay: 0.29s; }
 html.intro .doors { animation-delay: 0.36s; }
-html.intro .strip { animation: intro-fade 0.8s var(--ease-out) 0.3s both; }
+html.intro.ready .strip { animation: intro-fade 0.8s var(--ease-out) 0.3s both; }
 html.intro .callouts { animation: intro-fade 0.7s var(--ease-out) 0.4s both; }
 html.intro .callouts--r { animation-delay: 0.48s; }
-html.intro .leaders { animation: intro-fade 0.7s var(--ease-out) 0.55s both; }
+html.intro.ready .leaders { animation: intro-fade 0.7s var(--ease-out) 0.55s both; }
 
-/* Belt-and-braces: if JS never runs at all, the OS preference still
-   wins over the pre-states, which JS would otherwise have cleared. */
+/* Reduced motion gets the finished page, not a slower version of the
+   animated one. */
 @media (prefers-reduced-motion: reduce) {
   html.js .rv,
-  html.js .hero-id > *,
-  html.js .hero-statement,
-  html.js .callouts,
-  html.js .ficha,
-  html.js .doors,
-  html.js .dial,
-  html.js .mini,
-  html.js .leaders,
-  html.js .strip { opacity: 1 !important; transform: none !important; }
+  html.js :is(.hero-id > *, .hero-statement, .callouts, .ficha, .doors),
+  html.js.ready :is(.dial, .mini, .strip, .leaders) { opacity: 1 !important; transform: none !important; }
 
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -195,20 +184,18 @@ html.intro .leaders { animation: intro-fade 0.7s var(--ease-out) 0.55s both; }
   }
 }
 
-/* ── with no script ──────────────────────────────────────────
-   Every word on the page is put there by the bundle. With scripting
-   off, or with a bundle that never arrived, the shell is a header and a
-   set of empty frames, so it stands down and the static card takes its
-   place: the name, the channels and the CVs, written into index.html at
-   build time by vite.config.js.
-
-   The condition is "no `js` and no `ready`". `js` is absent when the
-   inline script in the head never ran or has given up on the bundle;
-   `ready` is set by main.js once the page has been rendered. A page
-   that rendered and then broke keeps `ready`, so it shows itself whole
-   and never falls back to the card. */
-.fallback { display: none; padding-top: var(--header-h); }
-.fallback .hero-name { margin-bottom: var(--head-gap); }
-
-html:not(.js):not(.ready) .fallback { display: block; }
-html:not(.js):not(.ready) :is(#hero, #profile, #stack, #practice, #path, #contact > .sec, .nav, .hud, .skip, .nav-drawer) { display: none; }
+/* ── with no script ──────────────────────────────────────
+   Scripting is off, or the bundle never arrived. Every word is in the
+   HTML, so the page reads from top to bottom. What goes is what only a
+   script can bring to life: the instruments and the captions that point
+   at them, the clock, the bench, the career diagram over its table, and
+   the controls. The language list stays, as the two links it is made of. */
+html:not(.js) :is(.dial, .mini, .strip, .callouts, .leaders, .ficha__now, #bench, .graph, #theme, .nav-toggle, .lang__btn, [href="#bench"]) { display: none; }
+html:not(.js) .lang__list { display: flex; position: static; min-width: 0; padding: 0; background: none; border: 0; }
+html:not(.js) .lang__list :is(svg, span) { display: none; }
+html:not(.js) .lang__list a { display: flex; }
+html:not(.js) .sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); grid-template-areas: none; }
+html:not(.js) .sheet > * { grid-area: auto; }
+@media (max-width: 860px) {
+  html:not(.js) .sheet { grid-template-columns: minmax(0, 1fr); }
+}

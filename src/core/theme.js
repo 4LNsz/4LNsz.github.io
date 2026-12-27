@@ -1,8 +1,8 @@
 import { THEME } from "../config.js";
 import { t, onLangChange } from "./i18n.js";
 
-// The inline script in index.html reads this key too, to set a saved
-// theme before the first paint. Change it in both places.
+// src/head.js reads this key too, to set a saved theme before the first
+// paint. Change it in both places.
 const STORAGE_KEY = "4lnsz:theme";
 const THEMES = Object.keys(THEME.browserColor);
 

@@ -163,33 +163,28 @@ header.is-hidden { transform: translateY(-100%); transition-duration: 0.24s, 0.3
   border-top: 1.5px solid var(--signal);
 }
 .lang__list[hidden] { display: none; }
-.lang__list button {
-  width: 100%;
+.lang__list a {
   min-height: var(--tap);
   display: grid;
   grid-template-columns: 20px 2.6em minmax(0, 1fr) 16px;
   align-items: center;
   column-gap: 10px;
   padding: 0 14px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-align: left;
   color: var(--fg-muted);
   font: 400 1rem/1.2 var(--f-text);
   transition: background-color var(--t-ui), color var(--t-ui);
 }
 .lang__list b { font: 700 0.875rem/1 var(--f-label); letter-spacing: 0.12em; color: var(--fg); }
-.lang__list button[aria-current="true"] { color: var(--fg); }
+.lang__list a[aria-current] { color: var(--fg); }
 .lang__check { width: 16px; height: 16px; fill: none; stroke: var(--signal); stroke-width: 1.8; }
 /* A hairline round the flag, so the white of a flag does not dissolve
    into the light theme's sheet. Its colours are the country's own
    (core/flags.js), the one exception to the token rule. */
 .lang__flag { display: block; width: 20px; height: 14px; outline: 1px solid var(--line); }
-.lang__list button:focus-visible { outline-offset: -3px; }
-.lang__list button:active { background: var(--surface-2); color: var(--fg); transition-duration: 0s; }
+.lang__list a:focus-visible { outline-offset: -3px; }
+.lang__list a:active { background: var(--surface-2); color: var(--fg); transition-duration: 0s; }
 @media (hover: hover) {
-  .lang__list button:hover { background: var(--surface-2); color: var(--fg); }
+  .lang__list a:hover { background: var(--surface-2); color: var(--fg); }
 }
 
 /* ── burger ──────────────────────────────────────────────── */

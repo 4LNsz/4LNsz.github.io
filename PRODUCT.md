@@ -30,7 +30,8 @@ Two things that share one identity.
    a back-end software engineer, to both audiences above. The page is
    built to end in contact: Contato lists every channel, with Discord
    featured as the primary one, and Trajetória offers the CV in PT and
-   EN `[REPO]`.
+   EN `[REPO]`. Each language has an address, `/` and `/en/`, so the
+   right one can be sent.
 2. **The personal brand** — a mark (logo and/or isotype) that signs his
    work outside the portfolio `[AL, 2026-10-11]`.
 
@@ -40,8 +41,10 @@ The CV headline, verbatim: "Lua Specialist | High-Performance Systems &
 Scalability | Back-end Optimization" `[CV]`.
 
 The mechanism a neighbouring portfolio could not copy: the hero runs a
-real simulation and reports what stepping it costs, measured at runtime.
-The page demonstrates performance instead of claiming it `[REPO]`.
+real simulation and reports what stepping it costs, measured at runtime,
+and the bench times the search behind it against the obvious one, on the
+visitor's own machine. The page demonstrates performance instead of
+claiming it `[REPO]`.
 
 ## Operating Context
 
@@ -139,6 +142,7 @@ Undecided, and not to be invented:
 - github.com/4LNsz.
 - `src/content/locales/pt.js` and `en.js`, every line source-marked.
 - `src/motion/field.js` — the live simulation and its measured readout.
+- `src/motion/bench.js` — two searches timed against each other, live.
 
 Absent, and not to be fabricated: client names, public case studies,
 scale figures, testimonials, a portrait, press.

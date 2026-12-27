@@ -1,7 +1,8 @@
 # 4LNsz — Portfolio
 
 Single-page portfolio. Vanilla JS and Vite, no runtime library.
-Dark and light themes, PT/EN with automatic detection. Fonts are served
+Dark and light themes. Portuguese at `/`, English at `/en/`, detected
+automatically; the words are written into the HTML at build time. Fonts are served
 from the site itself; it calls no other host.
 
 ## Running it
@@ -37,6 +38,6 @@ The workflow figures out the base path on its own: a repo named
 | The CV | `cv/content.mjs`, then `node cv/build.mjs` |
 
 Adding a language: copy a file in `src/content/locales/`, translate it, set
-`__meta.order`. It shows up in the switcher by itself.
+`__meta.order`. It gets its own address and shows up in the switcher by itself.
 
 See `CLAUDE.md` for the conventions this codebase enforces.

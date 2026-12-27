@@ -39,7 +39,7 @@
 .rec { border-top: 1.5px solid var(--signal); }
 .rec__h, .rec__r {
   display: grid;
-  grid-template-columns: minmax(9rem, 11rem) minmax(13rem, 17rem) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(9rem, 11rem) minmax(13rem, 17rem) minmax(0, 1fr);
   column-gap: clamp(16px, 2.2vw, 32px);
 }
 .rec__h { padding: 9px 0 8px; border-bottom: 1px solid var(--line); }

@@ -47,12 +47,12 @@ Two build-time environment variables, both set by the Pages workflow from
 ## Architecture
 
 ```
-index.html              static shell — semantic markup and the mark's two
-                        drawings inline, no text content
-404.html                the page GitHub Pages serves for a missing address;
-                        its words come from the locales via src/notfound.js
-vite.config.js          base path, SITE_URL tokens, and the static card it
-                        writes into index.html from config.js
+index.html              the template: markup and the mark's two drawings
+                        inline, no words
+404.html                the template GitHub Pages serves for a missing address
+build/pages.mjs         writes the words into both, per language, and the
+                        sitemap; see "The words are in the HTML"
+vite.config.js          base path, SITE_URL tokens, icon versions
 public/                 favicon.svg, og.png, apple-touch-icon.png, CVs
 brand/                  the mark as files, for use outside this page;
                         README.md is the usage sheet
@@ -70,24 +70,31 @@ cv/
   content.mjs           the CV's own sentences: his LinkedIn profile, verbatim
   build.mjs             writes public/cv-*.pdf from it and from the locales
 src/
-  main.js               boot + render pipeline
+  head.js               inlined in every head: theme, language and entrance,
+                        settled before the first paint
+  main.js               boot: what only a browser can do
+  prerender.js          the same renderers, run in Node by build/pages.mjs
   config.js             identity: contact channels, timezone, GitHub URL
   content/
     index.js            locale registry (import.meta.glob — automatic)
     locales/*.js        ALL user-facing prose
   core/
-    i18n.js             t(), applyI18n(), setLang(), onLangChange()
+    i18n.js             t(), applyI18n(), setLang(), langUrl()
+    langswitch.js       the language button and its list of addresses
     theme.js            dark/light, persisted to localStorage
     nav.js              mobile drawer, header scrim/auto-hide, active section
     anchors.js          anchor jump + the focus move that goes with it
     applink.js          desktop-app handoff with a web fallback
+    svg.js              drawing helpers the figures share
     env.js              the reduced-motion flag
   sections/*.js         render functions — build DOM, emit data-i18n keys
-    source.js           turns a row's `src` into links to the CV / GitHub
+    index.js            all of them, in order
   motion/
-    intro.js            the first screen settling
     choreography.js     scroll reveals
     field.js            the hero simulation and its three instruments
+    neighbours.js       the neighbour search, both ways of doing it
+    bench.js            runs the bench and draws it
+    bench.worker.js     the bench's timing, off the main thread
   styles/
     main.css            @import manifest
     fonts.css           the five font files, served from this site
@@ -249,13 +256,24 @@ data that isn't prose — contact channels, handles, URLs — lives in
 `config.js`. The exceptions are proper nouns that are the same in every
 language: "Alan Sena", "CV", "GitHub", "PDF".
 
-That rule has a consequence: with no script there are no words. So
-`vite.config.js` writes a **static card** into `index.html` at build
-time — the name, the channels and the CV in each language, all of it
-read from `config.js`, none of it prose — and the page shows that
-instead of an empty shell when scripting is off or the bundle never
-arrives. Do not type anything into the card by hand, and do not add a
-sentence to it: it has no locale to be translated from.
+**The words are in the HTML.** The page used to be an empty shell that
+the bundle filled in, with a small static card for when it never came.
+Since 2026-12-27 `build/pages.mjs` runs the page's own renderers in Node
+and serves the result: `/` in Portuguese, `/en/` in English, each with
+its title, description and `hreflang` links, plus a sitemap. Search
+engines, link previews and the tools that read a page without running it
+get every word, and the first screen's text paints before any script.
+`npm run dev` fills the pages the same way. What follows from it:
+
+- A renderer in `sections/` runs in Node too. It may not measure, ask for
+  `window`, or know the device; that goes in `main.js`, after the words
+  (`fitHint()`, `drawGraph()`, the instruments).
+- `main.js` does not render on arrival. It only writes the page again when
+  the visitor's language is not the page's (`data-lang` against
+  `data-page`), and on a switch.
+- With no script the page is whole except for what a script brings to
+  life. The list of what is left out is at the foot of `base.css`; an
+  instrument added to the page has to be added there.
 
 **No kicker above a heading, and no number beside one.** A section
 opens on its name alone, and so does a cell: "Canal principal" sat over
@@ -274,6 +292,13 @@ be the first of a pair is filled with ink (`--fg`): `+ Carga`,
 `Visualizar`, the skip link. Brass as a rule, a numeral or text is
 unrestricted, and so is `::selection`: that field is the reader's own
 mark on the sheet, not a control.
+
+**No source links on the rows.** Stack and Trajetória rows carried a
+"Fonte: CV / GitHub" link each until 2026-12-27. The CV is now printed
+from these same rows, so it proved nothing, and the GitHub one opened a
+profile that lists the same names as badges. Proof on this page is
+something that can be run or opened: the dial, the bench, and a public
+repository when Alan has chosen one.
 
 **A drawing's dimensions are data or they are equal.** The plates in the
 Stack drawing are as wide as their rows are long. They used to follow a
@@ -376,14 +401,19 @@ it today, and the page presents a developer in general.
 
 **Add a language.** Copy `src/content/locales/pt.js` to `es.js`, translate,
 set `__meta.order` and `__meta.region` (the country whose variant the
-text is written in: `BR`, `US`). The registry globs the folder and the
-switcher builds itself from `Object.keys(CONTENT)`. If the region has no
+text is written in: `BR`, `US`). The registry globs the folder, the
+switcher builds itself from `Object.keys(CONTENT)`, and the build writes
+`/es/` and lists it in the sitemap. The CV needs its own pass: a text in
+`cv/content.mjs` and an entry in `SITE.cv`. If the region has no
 flag in `src/core/flags.js` yet, draw one there, at 30×21 and simple
 enough for 20×14; without it the list shows that language with no flag.
 
 The switcher is one button with the code in use, opening a list of
-every language by code and own name (`mountLangSwitch()` in
-`core/i18n.js`). It was a row of codes, "PT / EN", which would not hold
+every language by code and own name (`core/langswitch.js`). Each entry
+is a link to that language's address; a plain click changes the words in
+place and the address with them. An address that names a language wins
+over the browser's preference; the root goes by the saved choice, then
+the browser, and English for someone who reads none of the languages. It was a row of codes, "PT / EN", which would not hold
 five in the header. The flags are in the list only, never in the
 header's button: they are the one place on the page a colour lives
 outside `tokens.css`, other countries' colours, and Alan chose them
@@ -393,19 +423,14 @@ the value's place marked, `"Abrindo o {app}…"`, filled through `t(key,
 vars)` or a `data-i18n-args` attribute: never two fragments glued round
 the value, because word order and articles change between languages.
 
-Every locale file is in the main bundle, about 5 KB gzipped each, so
-each language costs every visitor that much. Past four or five it is
-worth loading the others on demand; the price is that a visitor whose
-language is not the default waits for one more request before the
-first render, so the detected locale would need preloading from the
-inline script in the head.
+Every locale file is in the main bundle, about 3 KB gzipped each, so that
+a switch needs no request. Past four or five it is worth loading the
+others on demand; since the words are already in the HTML, that now
+delays only the switch itself.
 
 **Add a stack row or a practice row.** Add the object to *every* locale
 file. The Stack drawing grows a plate per row, as wide as the row has
-`items`. A stack row carries `src: ["cv", "gh"]`, the same source the
-comment beside it names, in a form `sections/source.js` can turn into
-links; leave a key out rather than point at a document that does not
-show the fact.
+`items`. Say in a comment beside the row where the fact comes from.
 
 **Add a path row.** One object in `path.rows` in *every* locale file,
 with `when` (the words), `from` and `to` (`[year, month]`, the same
@@ -440,8 +465,7 @@ they are): the first reader of a CV is often software.
 The table wraps and the last row stretches, so the count absorbs it with
 no CSS change. Set `mono: true` for long, machine-ish values (an
 address), and `external: false` for anything that must not open a tab
-(`mailto:`). The static card picks it up as well; both are built by
-`channelCell()` in `sections/contact.js`. The featured channel's
+(`mailto:`). The featured channel's
 `value` is set beside its name, and in the first screen's project door
 after Alan's sentence: Discord's is `@4lnsz`, which he gave on
 2026-10-16. While the desktop app is being asked to open, both say so
@@ -473,7 +497,9 @@ there is a decorative number, and nothing may become one.
 Constraints the file has to keep, because a slow hero on a performance
 engineer's site argues against him:
 
-- Neighbour search runs on a spatial grid, never all-pairs.
+- Neighbour search runs on a spatial grid, never all-pairs. It lives in
+  `neighbours.js` because the bench times that very function; giving the
+  dial a faster private copy would make the bench's caption false.
 - Link radius derives from the resting density, not a fixed px value.
 - The loop runs only while the dial or the record is on screen, and
   never in a hidden tab; the readout, the ring and the leader lines
@@ -542,9 +568,35 @@ together:
   on a coarse pointer. Before it, the only sign the field took load was
   a crosshair cursor, and almost nobody found the page's best moment.
 
+## The bench
+
+`#bench` (Bancada) is the claim in Atuação put to the test: the search
+the dial runs against comparing everyone with everyone, timed in the
+visitor's browser, in a worker, the first time it is on screen. It was
+added on 2026-12-27, when Alan gave leave to build new things, because
+the page had four paragraphs about performance and nothing to show for
+them that did not depend on a client's code.
+
+- **Every number is measured or counted there.** The sentence under the
+  figure is a template in the locale files; do not write a figure into it,
+  and do not quote one elsewhere on the page. It would be someone else's
+  machine.
+- **The sizes come from the machine.** A first run finds where
+  all-against-all costs a whole frame, and the eight sizes lead a little
+  past it, so a phone and a desktop both show the crossing.
+- **Density is held.** The field grows with the sessions. At a fixed area
+  the grid is quadratic too, only cheaper, and the caption would be wrong.
+- **The two searches must agree.** The worker throws if they count
+  different pairs, and with no rows measured the section leaves the page.
+- A cost is the median of five batches of at least 8 ms: the clock is as
+  coarse as 1 ms in some browsers, and a mean takes in interruptions.
+- The eight rows are in the HTML from the start, empty, so nothing moves
+  when the figures arrive.
+- Ruby is the size being measured. When the run ends, none is left.
+
 ## Gotchas
 
-- The render pipeline order in `main.js` is load-bearing: render lists →
+- The order in `translate()` in `main.js` is load-bearing: render lists →
   `applyI18n()`, and anything that *measures* text comes after both. The
   leader lines on the dial are drawn from where the callouts ended up,
   which depends on how long their words are in the language applied.
@@ -574,8 +626,15 @@ together:
   its pin instead of the whole field.
 - There is a 404 page (404.html, built as Vite's second input). It
   reuses the stylesheet and the locales, carries no Person data, is
-  `noindex`, and resolves its links to the base path in script so they
-  hold on a project page too.
+  `noindex`, and resolves its links in script to the home page of the
+  language being read, base path included.
+- `src/prerender.js` must not use `import.meta` in the same file as the
+  imported `meta()`: Vite's server transform rewrites one as the other
+  and the build stops on "Cannot split a chunk". And `applyI18n()` reads
+  `getAttribute("data-i18n")`, not `dataset.i18n`: linkedom, the DOM the
+  pages are built with, does not read a key with a digit in it.
+- `package.json` overrides linkedom's `htmlparser2`, whose pinned version
+  drags in a flagged `domutils`. Drop it when linkedom moves on.
 - The career diagram is laid out for the width it is given rather than
   scaled into it, so its lettering stays the size it was set at.
   `drawGraph()` runs again on a width change and when the fonts land:
@@ -639,25 +698,27 @@ together:
   head, before the first paint, from the same localStorage key theme.js
   uses; a visitor who had chosen light used to get the dark page first.
 - The hero's pre-animation state lives in `base.css` under `html.js`, and
-  `html.js` is set by an inline script in `<head>` — not by `main.js`.
-  A deferred module can run after the browser's first paint, which would
-  show the hero settled for one frame before the timeline yanked it back
+  `html.js` is set by `src/head.js`, inlined in the head — not by
+  `main.js`. A deferred module can run after the browser's first paint,
+  which would show the hero settled for one frame before yanking it back
   down to animate it in.
 - Hiding the hero on the promise of a script is only safe if the promise
   can be taken back, and for a while it could not: a bundle that failed
-  to load left the first screen invisible for good. The same inline
-  script now watches for that. Three classes on `<html>` carry the state:
-  `js` (a script is coming; pre-states apply), `ready` (main.js has
-  rendered the page; set right after the first `render()`), `settled`
-  (everything at rest, whatever has been reached). If the bundle fails
-  to load, throws while starting, or is silent for four seconds, `js`
-  comes off: before `ready` that shows the static card, after it the
-  whole page plus `settled`. `main.js` ends with `window.__boot?.()`,
-  which is how it says it made it; keep that the last line, and keep
-  `ready` after `render()`. A bundle that arrives late re-adds `js` and
-  starts as usual. Every branch of this was checked in dev and in the
-  build: blocked bundle, scripting off, a throw after render, and a
-  bundle that took a minute to arrive.
+  to load left the first screen invisible for good. `head.js` watches for
+  that. The classes on `<html>`: `js` (a script is coming; pre-states
+  apply), `intro` (the entrance plays), `relang` (the words are not this
+  visitor's language and stay out of sight until they are), `ready`
+  (main.js has the words right and the instruments running). If the
+  bundle fails to load, throws while starting, or is silent for four
+  seconds, the first three come off and the page is shown at rest,
+  without its instruments. `main.js` ends with `window.__boot?.()`, which
+  is how it says it made it; keep that the last line. A bundle that
+  arrives late re-adds `js` and starts as usual. Every branch of this was
+  checked in the build: blocked bundle, scripting off, a throw while
+  starting, and a bundle five seconds late.
+- The instruments wait for `ready` to fade in, the words do not. A readout
+  shows a dash until it has measured: a zero would be a figure nobody
+  measured.
 - The stylesheet is a `<link>` in the head of `index.html`, not an import
   in `main.js`. The built site looks the same either way, because Vite
   hoists an imported stylesheet into a link; the dev server does not,
@@ -679,9 +740,9 @@ together:
   pixels short of its session. It shipped that way. Positions taken from
   the dial's rect have to come from its centre, which a scale about the
   centre does not move.
-- `document.fonts.ready` triggers one re-measure: the scroll triggers,
-  the leader lines, the career diagram, and the lettering the record
-  draws on its canvas. Nothing waits for the font files, so everything
+- `document.fonts.ready` triggers one re-measure: the leader lines, the
+  career diagram, the bench, and the lettering the record draws on its
+  canvas. Nothing waits for the font files, so everything
   is first measured against fallback metrics.
 - `opentype.js` is a dev dependency for one script,
   `brand/src/letters.mjs`, and 2.0 gets three things wrong with this

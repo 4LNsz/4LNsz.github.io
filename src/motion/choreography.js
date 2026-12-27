@@ -21,7 +21,7 @@ let watcher = null;
  * simply shown.
  *
  * Reduced motion gets the finished page, not a slower version of the
- * animated one: base.css puts every row at rest under `html.reduced`.
+ * animated one: base.css puts every row at rest when it is asked for.
  */
 export function buildScroll() {
   // A rebuild, on every language switch, must not undo reveals that have

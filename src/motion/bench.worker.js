@@ -1,0 +1,78 @@
+import { AREA_PER_AGENT, BUDGET_MS, LINK_SPACING_FACTOR, everyPair, gridComparisons, gridPairs, prng } from "./neighbours.js";
+import { BENCH_ROWS } from "../sections/bench.js";
+
+/**
+ * The bench's measuring, in a thread of its own: a run that is meant to
+ * outgrow a frame must not take the page's frames to do it, and nothing
+ * the page does lands in the figures.
+ *
+ * The field grows with the sessions, so each keeps the same handful of
+ * neighbours: the density of the dial at rest, at every size. What
+ * changes is the count, and only that.
+ *
+ * How far to go depends on the machine. A first run says how long this
+ * one takes to compare everyone with everyone, and the sizes are eight
+ * even steps up to a little past the point where that costs a whole
+ * frame. So the figure shows the crossing on a fast desktop and on an
+ * old phone alike, and asks neither for more than it can give.
+ */
+const FIRST = 1000;
+const PAST = 1.08;
+const SEED = 40426;
+const REACH = Math.sqrt(AREA_PER_AGENT) * LINK_SPACING_FACTOR;
+
+/* A browser reports time in steps as coarse as a millisecond, and the
+   grid answers in a fraction of one. So a search is run over and over
+   until a batch has taken at least this long, and the time shared out.
+   The figure is the median of a few batches: a mean takes in whatever
+   else the machine stopped to do. */
+const BATCH_MS = 8;
+const BATCHES = 5;
+
+function place(n) {
+  const side = Math.sqrt(n * AREA_PER_AGENT);
+  const rand = prng(SEED);
+  return { side, points: Array.from({ length: n }, () => ({ x: rand() * side, y: rand() * side })) };
+}
+
+/** What one search costs, and how many pairs it found. */
+function time(search) {
+  let pairs = 0;
+  const visit = () => { pairs++; };
+  const costs = [];
+  for (let b = 0; b < BATCHES; b++) {
+    const t0 = performance.now();
+    let runs = 0, spent = 0;
+    do {
+      pairs = 0;
+      search(visit);
+      runs++;
+      spent = performance.now() - t0;
+    } while (spent < BATCH_MS);
+    costs.push(spent / runs);
+  }
+  costs.sort((a, b) => a - b);
+  return { ms: costs[BATCHES >> 1], pairs };
+}
+
+const measure = (n) => {
+  const { points, side } = place(n);
+  const all = time((visit) => everyPair(points, REACH, visit));
+  const grid = time((visit) => gridPairs(points, REACH, side, visit));
+  // Two answers to one question. If they ever differ the figure is worth
+  // nothing, and it is better not drawn.
+  if (all.pairs !== grid.pairs) throw new Error(`The searches disagree at ${n}: ${all.pairs} and ${grid.pairs}`);
+  return { n, all: all.ms, grid: grid.ms, pairs: grid.pairs, allTests: (n * (n - 1)) / 2, gridTests: gridComparisons(points, REACH, side) };
+};
+
+// The first runs of any code are slow, before the engine has compiled it,
+// so the size that sets the scale is measured twice and read once.
+measure(FIRST);
+const perPair = measure(FIRST).all / FIRST ** 2;
+const crossing = Math.sqrt(BUDGET_MS / perPair);
+const step = Math.max(100, Math.ceil((crossing * PAST) / BENCH_ROWS / 100) * 100);
+const sizes = Array.from({ length: BENCH_ROWS }, (_, i) => step * (i + 1));
+
+postMessage({ sizes });
+for (const n of sizes) postMessage(measure(n));
+postMessage({ done: true });

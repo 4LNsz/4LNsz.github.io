@@ -11,12 +11,7 @@ export const SITE = {
   name: "Alan Sena",
   handle: "4LNsz",
 
-  /**
-   * Where a fact on the page can be checked. Rows in the locale files
-   * carry `src: ["cv", "gh"]`; sections/source.js turns each key into a
-   * link. "cv" resolves to the PDF for the active language, so it has
-   * no URL here.
-   */
+  /** Read by cv/build.mjs and brand/src/guide.mjs. */
   github: GITHUB,
 
   /** IANA timezone driving the live clock in the hero. */

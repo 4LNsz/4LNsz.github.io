@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { SITE } from "./src/config.js";
-import { channelCell } from "./src/sections/contact.js";
+import { pages } from "./build/pages.mjs";
 
 /**
  * BASE_PATH is injected by the GitHub Actions workflow.
@@ -37,43 +37,6 @@ function siteUrlTokens() {
 }
 
 /**
- * The card the page shows when its script never runs.
- *
- * Every word on the page is put there by the bundle, so a visitor whose
- * bundle fails to arrive, or who has scripting off, would get a header
- * and nothing else. This writes a small static stand-in into index.html
- * at build time: the name, the channels, and the CV in each language.
- * It holds no prose, only what src/config.js already publishes, so it
- * needs no locale and cannot say anything the page does not. The CSS
- * that decides when it shows is at the foot of styles/base.css.
- *
- * It is generated rather than typed into index.html so the channels
- * have one source: add one to config.js and it is on the card.
- */
-function staticCard() {
-  const cells = [
-    ...SITE.channels.filter((c) => c.featured),
-    // The CV sits straight after the featured channel: the page serves
-    // two audiences at equal weight, and these are their two doors.
-    ...SITE.cv.map((c) => ({ label: "CV", value: c.label, url: `${BASE}${c.file}` })),
-    ...SITE.channels.filter((c) => !c.featured),
-  ].map((c) => channelCell(c, { note: false }));
-
-  const card = `<section class="fallback" aria-labelledby="fallback-h">
-  <div class="wrap sec">
-    <h1 class="hero-name" id="fallback-h">${SITE.name}</h1>
-    <div class="channels">${cells.join("")}
-    </div>
-  </div>
-</section>`;
-
-  return {
-    name: "static-card",
-    transformIndexHtml: (html) => html.replace("<!-- __STATIC_CARD__ -->", card),
-  };
-}
-
-/**
  * Gives each icon a URL that changes when the icon does.
  *
  * A browser keeps tab icons in a store of its own, keyed by URL, and a
@@ -99,7 +62,7 @@ function iconVersions() {
 
 /**
  * Who the page is about, for search engines: a schema.org Person in the
- * head, read from config.js like the static card, so a search for the
+ * head, read from config.js, so a search for the
  * name can be tied to this page and to the profiles that are his. The
  * title is the CV's, in English, the language these records are read
  * in. Nothing here is shown on the page.
@@ -124,7 +87,7 @@ function personData() {
 
 export default defineConfig({
   base: BASE,
-  plugins: [siteUrlTokens(), staticCard(), iconVersions(), personData()],
+  plugins: [pages({ siteUrl: SITE_URL }), siteUrlTokens(), iconVersions(), personData()],
   server: { port: 4000, open: true },
   build: {
     outDir: "dist",

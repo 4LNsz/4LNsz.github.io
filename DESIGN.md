@@ -176,7 +176,7 @@ components:
 
 # Design System: 4LNsz Portfolio
 
-Recorded from the built page, last on 2026-10-12: `src/styles/tokens.css` and the section stylesheets, the renderers in `src/sections/`, the hero simulation in `src/motion/field.js`, and the usage sheet in `brand/`. Where this file and the code disagree, the code is the fact and this file is stale.
+Recorded from the built page, last on 2026-12-27: `src/styles/tokens.css` and the section stylesheets, the renderers in `src/sections/`, the hero simulation in `src/motion/field.js`, and the usage sheet in `brand/`. Where this file and the code disagree, the code is the fact and this file is stale.
 
 ## Overview
 
@@ -284,7 +284,7 @@ Lettering inside a drawing is Sofia Sans Condensed 600 to 700 at 15px to 17px (1
 
 One column of sections inside a wrap capped at 1600px, with a side margin of clamp(18px, 4vw, 64px). Every section takes the same vertical padding, clamp(64px, 9vh, 120px), and its heading sits clamp(22px, 3vh, 36px) above its own content: more space above a heading than below it. The header is a fixed bar 64px tall that every anchor jump clears.
 
-The unit of composition is the ruled table. A row is a grid of a narrow label column (roughly 7.5rem to 11rem) and a value column, or a name column of about 23rem beside a paragraph. Rows are separated by hairlines, never by boxes or by alternating grounds. A figure either sits in a well above its table (the career diagram) or lies over the left of it so the hairlines run under the drawing (the stack plates, at a pitch of 104px shared by drawing and rows).
+The unit of composition is the ruled table. A row is a grid of a narrow label column (roughly 7.5rem to 11rem) and a value column, or a name column of about 23rem beside a paragraph. Rows are separated by hairlines, never by boxes or by alternating grounds. A figure either sits in a well above its table (the career diagram) or lies over the left of it so the hairlines run under the drawing (the stack plates, at a pitch of 88px shared by drawing and rows).
 
 The first screen is the plate of the sheet: three columns, text, the dial, text. The dial's diameter is clamp(300px, min(50vh, 33vw), 540px) with a 46px band for graduations, and everything the dial touches derives from those two values so the figure scales as one object. The tick record runs the full width along the foot in a well.
 
@@ -293,7 +293,8 @@ Responsive behaviour is a change of arrangement, never a scaling down:
 - **Below 900px** the navigation becomes a full-page drawer and the record's table head is dropped; each row stacks.
 - **Below 860px** two-column sections become one.
 - **Below 760px** the first screen is one column in this order: name, dial, a three-figure readout, the two doors, then the captions.
-- **Below 700px** the stack drawing is dropped and its rows lose their fixed height.
+- **Below 1000px** the bench sets its table under its figure.
+- **Below 860px** the stack drawing is dropped and its rows lose their fixed height; below 480px the group stands over its tools.
 
 Interactive targets are 44px or larger; a small glyph gets its hit area extended to 44px without changing the layout.
 
@@ -365,13 +366,16 @@ A ruled table whose values are Numerals. Label left, figure right with its unit.
 ### Navigation
 - **Desktop:** Control type at weight 600 in the second ink voice; full ink on hover; the current section adds a 2px brass underline. A hairline separates it from the language switch and the theme toggle.
 - **Phone:** a full-page drawer on the sheet's ground, links in Headline type on hairlines under one brass head rule; the current link is brass.
-- **Language switch:** two codes divided by a slash; the current one is full ink at 700.
+- **Language switch:** a button with the code in use, opening a raised list of links: flag, code and own name, the current one ticked in brass. The flags are only in the list.
 
 ### Numbered callout
 A 28px circle, 1.5px brass outline on the well's tone, a brass numeral. A 1px leader in the second ink voice runs from it to a hollow terminal on the thing it names. Used where the leader can be drawn: the dial above 1100px and the plates of the stack drawing.
 
-### Source link
-At the right edge of a row, a Label followed by one underlined link per public document that shows the row's facts; brass on hover. Whether these links stay on the rows is an open decision of the owner's.
+### Tool row
+A row of the stack: the group in Label type, its tools beside it in Sofia Sans Condensed 600 at clamp(1.25rem, 1.7vw, 1.5rem), full ink. The names of the tools are what is read there, so they are the large type.
+
+### The bench
+A figure in a well with its table beside it, sharing one hairline frame. Two lines told apart by form: ink at 1.6px with hollow 9px nodes, and brass at 3px with solid ones; a sample of each heads its column, which makes the table the key. The frame budget is a full-width ink rule named on a plate. Each line is named where it ends, in the space it leaves free, once the run is over. Pointing at the figure marks the nearest size with a vertical hairline and raises its row in the table, and the other way round. The size being measured is ruby in both; a finished run has none. Under it, the finding in Lead type, and the button: ink-filled, dashed while it measures.
 
 ### The dial and the record
 The signature component. A circular well holding a simulation, inside a graduated brass ring where one lap is one 16.7ms frame; a ruby arc with a hollow hand shows the cost of the last tick. Below it, a dotted record on a square-root scale travels right to left at one dot per frame, its two traces named in a gutter at the height each ends. Canvas ink is read from the theme's tokens, never hardcoded. With reduced motion it measures one frame and draws it still.
@@ -387,6 +391,7 @@ Two lockups set a drawing beside a word, both in Sofia Sans Condensed, the face 
 - **Press:** a tap or click shows the control's hover state at once; the release eases back over 0.18s.
 - **Arrival:** the first screen settles once (opacity, and up to 20px of travel, 0.7s to 1.1s, exponential ease-out), as CSS keyframes so the compositor runs it while the page boots. Rows below settle as they enter the viewport (22px, 0.8s, 0.06s apart), once.
 - **Header and drawer:** the header returns in 0.2s and leaves in 0.24s; the phone drawer opens in 0.24s and closes in 0.16s; the burger turns into a cross in 0.24s on an ease-in-out curve, since it moves while staying on screen.
+- **The bench:** it draws itself one size at a time, at the pace it measures them. Nothing in it is eased.
 - **Loop:** the record is the only thing that loops, and it runs only while the dial or the record is on screen and the tab is visible.
 - **Reduced motion:** the finished page, not a slower version of the animated one.
 

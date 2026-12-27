@@ -34,8 +34,10 @@ decision comps under `.impeccable/mocks/decision/`: `calibre-page.png`,
 `calibre-page-light.png`, `calibre-sec.png`, `dossie-calibre.png`,
 `horario-sec.png` for the career diagram, `marca-refino.png`.
 
-Unresolved, and Alan's to decide: whether the source links on rows stay
-once he has lived with them.
+Decided on 2026-12-27, when Alan gave leave to rework the page: the
+source links on rows are gone (the CV is printed from the same rows, so
+they proved nothing), and the order is Perfil, Atuação, Bancada, Stack,
+Trajetória, Contato, so that the claim is followed by its test.
 
 Resolved by Alan on 2026-10-12: `hero.status` ("Disponível para
 projetos") is removed. It predated this build, carried no source and

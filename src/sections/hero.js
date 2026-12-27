@@ -1,6 +1,6 @@
 import { SITE } from "../config.js";
 import { t } from "../core/i18n.js";
-import { cvHref } from "./source.js";
+import { cvHref } from "./cv.js";
 
 /**
  * The parts of the first screen that come from data.
@@ -20,12 +20,6 @@ import { cvHref } from "./source.js";
 const OUT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8.5 6H18v9.5"/></svg>`;
 
 export function renderHero() {
-  // The field takes load where it is pressed, and nothing on the page
-  // said so. The caption under the dial does, in the verb the device
-  // uses.
-  const hint = document.getElementById("dial-hint");
-  if (hint) hint.dataset.i18n = window.matchMedia("(pointer: coarse)").matches ? "hero.press.tap" : "hero.press.click";
-
   const fig = t("hero.fig") ?? [];
   const half = Math.ceil(fig.length / 2);
   const item = (i) => `
@@ -57,4 +51,17 @@ export function renderHero() {
       <div><b data-i18n="hero.doors.role.t"></b><span data-i18n="hero.doors.role.d"></span></div>
       ${OUT}
     </a>`;
+}
+
+/**
+ * The field takes load where it is pressed, and nothing on the page said
+ * so. The caption under the dial does, in the verb the device uses. The
+ * page is written saying "click"; which device this is, only the browser
+ * knows.
+ */
+export function fitHint() {
+  const hint = document.getElementById("dial-hint");
+  if (!hint) return;
+  hint.dataset.i18n = window.matchMedia("(pointer: coarse)").matches ? "hero.press.tap" : "hero.press.click";
+  hint.textContent = t(hint.dataset.i18n);
 }

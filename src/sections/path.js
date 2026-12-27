@@ -1,5 +1,6 @@
 import { t } from "../core/i18n.js";
-import { cvHref, sourceLinks } from "./source.js";
+import { drawingIn, plateLabel, svgEl } from "../core/svg.js";
+import { cvHref } from "./cv.js";
 
 /**
  * Trajetória — the same dates, read twice.
@@ -15,17 +16,8 @@ import { cvHref, sourceLinks } from "./source.js";
  * `from` / `to`, and the dashed one from `path.sinceYear`.
  */
 
-const NS = "http://www.w3.org/2000/svg";
 /** [year, month] to a fraction of a year; `end` lands on the month's last day. */
 const at = ([y, m], end) => y + (end ? m : m - 1) / 12;
-
-function svgEl(parent, name, attrs, text) {
-  const el = document.createElementNS(NS, name);
-  for (const k in attrs) el.setAttribute(k, attrs[k]);
-  if (text != null) el.textContent = text;
-  parent.appendChild(el);
-  return el;
-}
 
 /**
  * Laid out for the width it is given rather than scaled into it, so the
@@ -38,8 +30,7 @@ export function drawGraph() {
   if (!host) return;
 
   const rows = (t("path.rows") ?? []).filter((r) => r.from && r.to);
-  host.textContent = "";
-  if (!rows.length) return;
+  if (!rows.length) return host.remove();
 
   const W = Math.max(280, Math.round(host.clientWidth));
   const narrow = W < 720;
@@ -59,23 +50,8 @@ export function drawGraph() {
   const y = (i) => TOP + i * RH + RH / 2;
   const foot = TOP + n * RH;
 
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", t("path.fig"));
-  host.appendChild(svg);
-
-  /**
-   * A label inside the plot. It stands on a plate of the ground colour
-   * cut to its own box, so no rule runs through a word.
-   */
-  const label = (cls, attrs, text) => {
-    const el = svgEl(svg, "text", { class: cls, ...attrs }, text);
-    const b = el.getBBox();
-    const plate = document.createElementNS(NS, "rect");
-    const box = { class: "ko", x: b.x - 5, y: b.y - 1, width: b.width + 10, height: b.height + 2 };
-    for (const k in box) plate.setAttribute(k, box[k]);
-    svg.insertBefore(plate, el);
-  };
+  const svg = drawingIn(host, t("path.fig"));
+  const label = (...args) => plateLabel(svg, ...args);
 
   // On a narrow sheet the two notes will not fit beside the runs they
   // explain without lying across them, so they are set under the plot
@@ -165,9 +141,9 @@ export function drawGraph() {
   svg.setAttribute("height", H);
 }
 
+/** The words. The diagram over them is drawn by drawGraph(), which needs
+ *  a browser: it has to know how wide it is and how long a word is. */
 export function renderPath() {
-  drawGraph();
-
   // `note` is optional: an entry that needs no description leaves its
   // cell empty rather than inventing a line to fill it.
   const head = `
@@ -175,7 +151,6 @@ export function renderPath() {
       <span class="lab" data-i18n="path.cols.when"></span>
       <span class="lab" data-i18n="path.cols.who"></span>
       <span class="lab" data-i18n="path.cols.what"></span>
-      <span></span>
     </div>`;
 
   document.getElementById("path-rows").innerHTML =
@@ -187,7 +162,6 @@ export function renderPath() {
       <p class="rec__when" data-i18n="path.rows.${i}.when"></p>
       <p class="rec__who"><b data-i18n="path.rows.${i}.role"></b><small data-i18n="path.rows.${i}.org"></small></p>
       <p class="rec__note"${r.note ? ` data-i18n="path.rows.${i}.note"` : ""}></p>
-      ${sourceLinks(["cv"])}
     </div>`
       )
       .join("");

@@ -18,16 +18,11 @@ const GO = `<svg class="chan__go" viewBox="0 0 24 24" aria-hidden="true"><path d
 /**
  * One channel as a cell of the table.
  *
- * Pure: it builds a string and touches no DOM, because vite.config.js
- * calls it as well, to write the static card that stands in for the
- * page when the bundle never runs. `note: false` leaves out the one
- * line of localised prose, which only a running script can fill.
- *
  * The link has no aria-label: its own words are its name. It had one,
  * "Discord: @4lnsz", which left out "Canal principal" and so was not
  * what a voice-control user reads on the cell.
  */
-export function channelCell(c, { note = true } = {}) {
+function channelCell(c) {
   // mailto: must not open a tab: target=_blank on it leaves a blank
   // window behind when the mail client takes over.
   const external = c.external !== false;
@@ -49,11 +44,10 @@ export function channelCell(c, { note = true } = {}) {
   //
   // The featured cell sets its handle beside the name, on one baseline.
   // While core/applink.js is asking the desktop app to open, the line of
-  // prose gives way to one saying so (`app-wait`); that needs a running
-  // script, so the static card leaves it out with the prose.
-  const wait = note && c.app ? `<span class="app-wait" data-i18n="ui.opening" data-i18n-args='${JSON.stringify({ app: c.label })}'></span>` : "";
+  // prose gives way to one saying so (`app-wait`).
+  const wait = c.app ? `<span class="app-wait" data-i18n="ui.opening" data-i18n-args='${JSON.stringify({ app: c.label })}'></span>` : "";
   const body = c.featured
-    ? `<span class="chan__t"><span class="chan__v">${c.label}</span>${c.value ? ` <span class="chan__h">${c.value}</span>` : ""}</span>${note ? ` <span class="chan__d app-note" data-i18n="contact.primary"></span>${wait}` : ""}`
+    ? `<span class="chan__t"><span class="chan__v">${c.label}</span>${c.value ? ` <span class="chan__h">${c.value}</span>` : ""}</span> <span class="chan__d app-note" data-i18n="contact.primary"></span>${wait}`
     : `<span class="chan__k">${c.label}</span> <span class="chan__v${c.mono ? " chan__v--long" : ""}">${c.value ?? c.label}</span>`;
 
   return `
@@ -65,5 +59,5 @@ export function channelCell(c, { note = true } = {}) {
 }
 
 export function renderContact() {
-  document.getElementById("channels").innerHTML = SITE.channels.map((c) => channelCell(c)).join("");
+  document.getElementById("channels").innerHTML = SITE.channels.map(channelCell).join("");
 }

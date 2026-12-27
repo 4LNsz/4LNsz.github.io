@@ -11,9 +11,11 @@
  * plausible it sounds. Cite the source when adding anything.
  */
 export default {
-  __meta: { order: 2, code: "EN", name: "English", locale: "en-US", htmlLang: "en", region: "US", title: "Alan Sena — Software Engineer" },
+  __meta: { order: 2, code: "EN", name: "English", locale: "en-US", htmlLang: "en", region: "US", title: "Alan Sena — Software Engineer",
+    // What a search result and a shared link say. [CV]
+    description: "Back-end software engineer. High-concurrency systems and real-time simulation." },
 
-  nav: { profile: "Profile", stack: "Stack", practice: "Expertise", path: "Career", contact: "Contact" },
+  nav: { profile: "Profile", practice: "Expertise", bench: "Test bench", stack: "Stack", path: "Career", contact: "Contact" },
   meta: { based: "Based in", time: "Local time" },
   ui: {
     toDark: "Switch to dark theme",
@@ -26,7 +28,6 @@ export default {
     // each language puts it, and any article, where its grammar wants.
     opening: "Opening {app}…",
     language: "Language",
-    source: "Source",
   },
 
   hero: {
@@ -217,14 +218,12 @@ export default {
   // Removed from here: REST, Redis, Linux, Docker, CI/CD, Turborepo,
   // pnpm and Vite — none appears in either source.
   stack: {
-    // `src` says where the fact comes from — the same [CV] / [GH] as the
-    // comment, in a form the page can read and show as a link per row.
     rows: [
-      { name: "Back-end",  items: ["Lua", "Node.js", "TypeScript", "JavaScript"], src: ["cv", "gh"] }, // [CV] WinsVue + [GH]
-      { name: "Front-end", items: ["React", "Vue.js"], src: ["cv", "gh"] },                            // [CV] summary + [GH]
-      { name: "Data",      items: ["MySQL", "MariaDB"], src: ["cv", "gh"] },                            // [CV] summary + [GH]
-      { name: "Platform",  items: ["FiveM", "CFX.RE"], src: ["gh"] },                             // [GH]
-      { name: "Tooling",   items: ["Git", "VS Code", "Figma"], src: ["gh", "cv"] },                     // [GH] + [CV] top skills
+      { name: "Back-end",  items: ["Lua", "Node.js", "TypeScript", "JavaScript"] }, // [CV] WinsVue + [GH]
+      { name: "Front-end", items: ["React", "Vue.js"] },                            // [CV] summary + [GH]
+      { name: "Data",      items: ["MySQL", "MariaDB"] },                            // [CV] summary + [GH]
+      { name: "Platform",  items: ["FiveM", "CFX.RE"] },                             // [GH]
+      { name: "Tooling",   items: ["Git", "VS Code", "Figma"] },                     // [GH] + [CV] top skills
     ],
   },
 
@@ -254,6 +253,22 @@ export default {
         tags: ["Monitoring", "Availability", "MySQL"],
       },
     ],
+  },
+
+  // [SIM] The bench (motion/bench.js) times the search the dial uses
+  // against the naive one, on the visitor's own machine. Every number in
+  // `result` is measured; none is written here.
+  bench: {
+    say: "Which sessions are near which? The dial asks that again at every frame. Comparing all against all gives the answer, but the cost grows with the square of the sessions. The grid compares each one only with the cells next door.",
+    fig: "Chart of what the two searches cost, in milliseconds, as sessions are added. The table beside it holds the same figures.",
+    sessions: "Sessions",
+    all: "All against all",
+    grid: "Grid",
+    frame: "One frame, {ms}\u00a0ms",
+    result: "With {n} sessions, {allTests} comparisons become {gridTests}, and {all}\u00a0ms becomes {grid}\u00a0ms. Both searches find the same {pairs} pairs.",
+    run: "Measure",
+    again: "Measure again",
+    running: "Measuring…",
   },
 
   // [CV] Periods, titles and order exactly as the CV states them.

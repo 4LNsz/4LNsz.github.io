@@ -11,9 +11,11 @@
  * plausível. Ao adicionar algo, cite a fonte no comentário.
  */
 export default {
-  __meta: { order: 1, code: "PT", name: "Português", locale: "pt-BR", htmlLang: "pt-BR", region: "BR", title: "Alan Sena — Engenheiro de Software" },
+  __meta: { order: 1, code: "PT", name: "Português", locale: "pt-BR", htmlLang: "pt-BR", region: "BR", title: "Alan Sena — Engenheiro de Software",
+    // O que um resultado de busca e um link compartilhado dizem. [CV]
+    description: "Engenheiro de software back-end. Sistemas de alta concorrência e simulação em tempo real." },
 
-  nav: { profile: "Perfil", stack: "Stack", practice: "Atuação", path: "Trajetória", contact: "Contato" },
+  nav: { profile: "Perfil", practice: "Atuação", bench: "Bancada", stack: "Stack", path: "Trajetória", contact: "Contato" },
   meta: { based: "Base", time: "Horário local" },
   ui: {
     toDark: "Mudar para o tema escuro",
@@ -26,7 +28,6 @@ export default {
     // põe o nome e o artigo onde a própria gramática pede.
     opening: "Abrindo o {app}…",
     language: "Idioma",
-    source: "Fonte",
   },
 
   hero: {
@@ -215,14 +216,12 @@ export default {
   // Saíram daqui: REST, Redis, Linux, Docker, CI/CD, Turborepo, pnpm e
   // Vite — nenhuma aparece em qualquer das duas fontes.
   stack: {
-    // `src` diz de onde o fato vem — é o mesmo [CV] / [GH] do comentário,
-    // só que legível pela página, que o mostra como link em cada linha.
     rows: [
-      { name: "Back-end",    items: ["Lua", "Node.js", "TypeScript", "JavaScript"], src: ["cv", "gh"] }, // [CV] WinsVue + [GH]
-      { name: "Front-end",   items: ["React", "Vue.js"], src: ["cv", "gh"] },                            // [CV] resumo + [GH]
-      { name: "Dados",       items: ["MySQL", "MariaDB"], src: ["cv", "gh"] },                            // [CV] resumo + [GH]
-      { name: "Plataforma",  items: ["FiveM", "CFX.RE"], src: ["gh"] },                             // [GH]
-      { name: "Ferramentas", items: ["Git", "VS Code", "Figma"], src: ["gh", "cv"] },                     // [GH] + [CV] competências
+      { name: "Back-end",    items: ["Lua", "Node.js", "TypeScript", "JavaScript"] }, // [CV] WinsVue + [GH]
+      { name: "Front-end",   items: ["React", "Vue.js"] },                            // [CV] resumo + [GH]
+      { name: "Dados",       items: ["MySQL", "MariaDB"] },                            // [CV] resumo + [GH]
+      { name: "Plataforma",  items: ["FiveM", "CFX.RE"] },                             // [GH]
+      { name: "Ferramentas", items: ["Git", "VS Code", "Figma"] },                     // [GH] + [CV] competências
     ],
   },
 
@@ -252,6 +251,22 @@ export default {
         tags: ["Monitoramento", "Disponibilidade", "MySQL"],
       },
     ],
+  },
+
+  // [SIM] A bancada (motion/bench.js) mede no aparelho do visitante a
+  // busca que o mostrador usa contra a forma ingênua. Todo número da
+  // frase `result` vem da medição; nenhum é escrito aqui.
+  bench: {
+    say: "Quais sessões estão perto umas das outras? O mostrador refaz essa pergunta a cada quadro. Comparar todos contra todos dá a resposta, mas o custo cresce com o quadrado das sessões. A grade só compara cada uma com as células vizinhas.",
+    fig: "Gráfico do custo das duas buscas, em milissegundos, conforme o número de sessões. A tabela ao lado traz os mesmos números.",
+    sessions: "Sessões",
+    all: "Todos contra todos",
+    grid: "Grade",
+    frame: "Um quadro, {ms}\u00a0ms",
+    result: "Com {n} sessões, {allTests} comparações viram {gridTests}, e {all}\u00a0ms viram {grid}\u00a0ms. As duas buscas acham os mesmos {pairs} pares.",
+    run: "Medir",
+    again: "Medir de novo",
+    running: "Medindo…",
   },
 
   // [CV] Períodos, títulos e ordem exatamente como no currículo. Os

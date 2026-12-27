@@ -1,5 +1,4 @@
 import { t } from "../core/i18n.js";
-import { sourceLinks } from "./source.js";
 
 /**
  * Stack — an exploded view and its parts list.
@@ -19,7 +18,7 @@ import { sourceLinks } from "./source.js";
  * Colour comes from classes in stack.css rather than from attributes, so
  * a theme switch repaints the drawing without re-rendering it.
  */
-const PITCH = 104;
+const PITCH = 88;
 const W = 250;
 const CX = 104;
 // One item is the smallest plate; each further item adds a step, until
@@ -36,8 +35,8 @@ function drawing(rows) {
   for (let i = 0; i < n; i++) {
     const r = Math.min(R_MAX, R_ONE + R_STEP * (rows[i].items.length - 1));
     const ry = r * 0.3;
-    const cy = 50 + i * PITCH;
-    const by = cy - 14;
+    const cy = 40 + i * PITCH;
+    const by = PITCH / 2 + i * PITCH;
 
     out += `
       <path class="side" d="M${CX - r} ${cy}v14a${r} ${ry} 0 0 0 ${2 * r} 0v-14"/>
@@ -58,11 +57,8 @@ export function renderStack() {
     .map(
       (row, i) => `
     <li class="part rv">
-      <div>
-        <b data-i18n="stack.rows.${i}.name"></b>
-        <ul>${row.items.map((_, j) => `<li data-i18n="stack.rows.${i}.items.${j}"></li>`).join("")}</ul>
-      </div>
-      ${sourceLinks(row.src)}
+      <b data-i18n="stack.rows.${i}.name"></b>
+      <ul>${row.items.map((_, j) => `<li data-i18n="stack.rows.${i}.items.${j}"></li>`).join("")}</ul>
     </li>`
     )
     .join("");

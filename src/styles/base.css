@@ -129,10 +129,15 @@ a[data-app].is-opening span.app-wait { display: block; }
    to bring these back; the inline script in index.html that makes it
    also takes it back if the bundle does not arrive or dies starting up.
 
-   Two classes put everything at rest whatever GSAP has written inline:
+   A row gets `in` when it is reached, which is its resting state, and
+   `rise` with it when it should settle there (motion/choreography.js).
+
+   Two classes put everything at rest whatever has been reached:
    `reduced`, for a visitor who asked for no motion, and `settled`, for
    a page whose script broke after it had rendered. */
 html.js .rv { opacity: 0; transform: translateY(22px); }
+html.js .rv.in { opacity: 1; transform: none; }
+html.js .rv.rise { --intro-y: 22px; animation: intro-rise 0.8s var(--ease-out) backwards; }
 html:is(.reduced, .settled) .rv { opacity: 1 !important; transform: none !important; }
 
 /* The hero, same contract. `html.js` is set by an inline script in

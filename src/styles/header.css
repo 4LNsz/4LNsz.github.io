@@ -102,6 +102,14 @@ header.is-hidden { transform: translateY(-100%); transition-duration: 0.24s, 0.3
 }
 .icon-btn svg { width: 20px; height: 20px; }
 
+/* The half-disc turns over with the theme. `html.theming` holds every
+   transition off while the new colours land (base.css); this one is the
+   button answering the press, so it outranks that. */
+[data-theme="light"] #theme svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  #theme svg { transition: transform 0.3s var(--ease-in-out) !important; }
+}
+
 /* ── language switch ─────────────────────────────────────
    The code of the language in use, and under it, on demand, the list of
    every language the page has: code and own name, the one in use ticked.

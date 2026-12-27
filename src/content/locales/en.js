@@ -65,7 +65,7 @@ export default {
     figLabel: "Live simulation: each dot is a session.",
     fig: [
       { t: "Session", d: "each dot is one, and all of them move every tick" },
-      { t: "Neighbourhood", d: "found on a spatial grid, never all against all" },
+      { t: "Neighborhood", d: "found on a spatial grid, never all against all" },
       { t: "Measured tick", d: "step and draw, timed in this browser" },
       { t: "Frame budget", d: "one full lap is 16.7 ms, a frame at 60 Hz" },
     ],
@@ -160,7 +160,7 @@ export default {
         // end-to-end architecture (panels 03 and 04 of section 03),
         // FiveM (the Platform row in 02 and Garty Group in 04) and
         // running-cost reduction (panel 02 of section 03).
-        title: "Specialisms",
+        title: "Specialties",
         items: [
           "High-performance systems and scalability",
           "Back-end optimization",
@@ -239,8 +239,8 @@ export default {
         tags: ["Lua", "High concurrency", "State persistence"],
       },
       {
-        title: "Performance optimisation",
-        desc: "Analysing systems under stress to find ways to slash hardware consumption. Refactoring critical systems for reduced CPU and memory use and lower infrastructure running costs.",
+        title: "Performance optimization",
+        desc: "Analyzing systems under stress to find ways to slash hardware consumption. Refactoring critical systems for reduced CPU and memory use and lower infrastructure running costs.",
         tags: ["CPU / RAM", "Refactoring", "Running costs"],
       },
       {
@@ -294,7 +294,7 @@ export default {
         from: [2022, 1], to: [2022, 3],
         role: "Software Developer",
         org: "Garty Group",
-        note: "Back-end work at a company focused on FiveM, supporting four distinct servers with tailored features, optimisations and operational troubleshooting.",
+        note: "Back-end work at a company focused on FiveM, supporting four distinct servers with tailored features, optimizations and operational troubleshooting.",
       },
       {
         when: "2020 — 2024",

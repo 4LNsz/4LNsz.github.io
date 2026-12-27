@@ -1,7 +1,5 @@
-import gsap from "gsap";
 import { THEME } from "../config.js";
 import { t, onLangChange } from "./i18n.js";
-import { reducedMotion } from "./env.js";
 
 // The inline script in index.html reads this key too, to set a saved
 // theme before the first paint. Change it in both places.
@@ -21,7 +19,7 @@ function restore() {
 
 export const theme = () => current;
 
-export function setTheme(next, animate = true) {
+export function setTheme(next) {
   if (!THEMES.includes(next)) return;
   current = next;
 
@@ -36,7 +34,9 @@ export function setTheme(next, animate = true) {
   //
   // `theming` holds the controls' own colour transitions off while the
   // new colours land. It comes off two frames later: the first frame
-  // draws the new theme, the second has nothing left to animate.
+  // draws the new theme, the second has nothing left to animate. The one
+  // thing that does move is the button's own icon, which turns half a
+  // lap; header.css keeps that transition through `theming`.
   const root = document.documentElement;
   root.classList.add("theming");
   root.setAttribute("data-theme", current);
@@ -50,12 +50,6 @@ export function setTheme(next, animate = true) {
   }
 
   updateLabel();
-  gsap.to("#theme svg", {
-    rotate: current === THEME.default ? 0 : 180,
-    duration: animate && !reducedMotion ? 0.3 : 0,
-    ease: "power3.inOut",
-    overwrite: true,
-  });
 }
 
 function updateLabel() {
@@ -70,5 +64,5 @@ export function mountThemeToggle() {
   const btn = document.getElementById("theme");
   btn?.addEventListener("click", () => setTheme(current === "dark" ? "light" : "dark"));
   onLangChange(updateLabel);
-  setTheme(current, false);
+  setTheme(current);
 }

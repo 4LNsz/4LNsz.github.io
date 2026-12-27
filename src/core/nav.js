@@ -134,9 +134,8 @@ export function mountHeaderChrome() {
 }
 
 /**
- * Marks the section currently in view on both menus. Uses an
- * IntersectionObserver rather than a ScrollTrigger so it survives the
- * gsap.context().kill() that buildScroll() performs on every language
+ * Marks the section currently in view on both menus. Its observer is
+ * its own, apart from the one buildScroll() replaces on every language
  * switch.
  */
 function trackActiveSection() {

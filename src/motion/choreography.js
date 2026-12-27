@@ -1,8 +1,6 @@
-import gsap from "gsap";
-import ScrollTrigger from "gsap/ScrollTrigger";
 import { reducedMotion } from "../core/env.js";
 
-let ctx = null;
+let watcher = null;
 
 /**
  * Scroll reveals, and nothing else.
@@ -12,52 +10,62 @@ let ctx = null;
  * them: every section is a table or a figure that reads top to bottom,
  * so all that is left is rows settling as they come into view.
  *
- * Reduced motion gets the finished page, not a slower version of the
- * animated one.
+ * It was GSAP and ScrollTrigger until 2026-12-27. By then the library
+ * was 45 of the page's 64 KB of script, gzipped, for this fade and the
+ * turn of the theme icon. The browser does both by itself: an
+ * IntersectionObserver says when, and the keyframes in base.css (`rise`)
+ * say how, on the compositor.
  *
- * Every reveal uses fromTo, never from. `gsap.from` reads the element's
- * CURRENT value as the destination; .rv pre-sets opacity:0 in CSS, so
- * `from({opacity:0})` animates 0 -> 0 and the element never appears.
- * fromTo is explicit on both ends and immune to that.
+ * Two classes on a row. `in` is its resting state, and stays. `rise`
+ * plays the settle on the way there. A row that is only given `in` is
+ * simply shown.
+ *
+ * Reduced motion gets the finished page, not a slower version of the
+ * animated one: base.css puts every row at rest under `html.reduced`.
  */
 export function buildScroll() {
   // A rebuild, on every language switch, must not undo reveals that have
-  // already played. This used to be revert(), which put every finished
-  // row back to its CSS pre-state; the new batch then replayed all of
-  // them 60ms apart, so the row being read went blank for about a
-  // second. kill() stops the old triggers and leaves the rows as they are.
-  const rebuild = ctx !== null;
-  ctx?.kill();
+  // already played, or blank the row being read. Stopping the watcher
+  // leaves every row as it is.
+  const rebuild = watcher !== null;
+  watcher?.disconnect();
+  if (reducedMotion) return;
 
-  if (reducedMotion) {
-    gsap.set(".rv", { clearProps: "all", opacity: 1, y: 0 });
-    return;
-  }
+  // Rows that enter together settle together, in order: the observer
+  // reports whatever crossed the line in the same frame. However many
+  // arrive at once, the last one starts within 0.3s.
+  //
+  // The top margin reaches past any page, so "crossed the line" means
+  // the row's top is above it, on screen or not. Without that a jump to
+  // #contact would leave every row it flew over hidden.
+  watcher = new IntersectionObserver(
+    (entries) => {
+      const rows = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+      const step = Math.min(0.06, 0.3 / rows.length);
+      rows.forEach((el, i) => {
+        watcher.unobserve(el);
+        el.style.animationDelay = `${(i * step).toFixed(3)}s`;
+        el.classList.add("in", "rise");
+      });
+    },
+    { rootMargin: "100000px 0px -10% 0px" }
+  );
 
   // Rows the visitor has already passed are shown as they are, not
   // animated in after the fact. On the first build that is whatever lies
   // above the viewport: a link to #path, a reload half-way down. On a
   // rebuild it is everything above the reveal line, because a language
   // switch re-renders the lists and those rows are fresh copies of ones
-  // already on screen. A row a reveal has finished with keeps its place.
+  // already on screen. A row a reveal has reached keeps its place.
   const line = window.innerHeight * 0.9;
-  const passed = (el) => {
-    if (el.style.opacity === "1") return true;
+  const pending = [];
+  for (const el of document.querySelectorAll(".rv")) {
+    if (el.classList.contains("in")) continue;
     const r = el.getBoundingClientRect();
-    return rebuild ? r.top < line : r.bottom < 0;
-  };
-  const rows = gsap.utils.toArray(".rv");
-  gsap.set(rows.filter(passed), { opacity: 1, y: 0 });
-
-  ctx = gsap.context(() => {
-    // Rows that enter together settle together, in order: ScrollTrigger
-    // batches whatever crosses the line in the same frame. However many
-    // arrive at once, the last one starts within 0.3s.
-    ScrollTrigger.batch(rows.filter((el) => !passed(el)), {
-      start: "top 90%",
-      once: true,
-      onEnter: (els) =>
-        gsap.fromTo(els, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out", stagger: Math.min(0.06, 0.3 / els.length), overwrite: true }),
-    });
-  });
+    pending.push([el, rebuild ? r.top < line : r.bottom < 0]);
+  }
+  for (const [el, passed] of pending) {
+    if (passed) el.classList.add("in");
+    else watcher.observe(el);
+  }
 }

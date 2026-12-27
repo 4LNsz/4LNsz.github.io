@@ -22,6 +22,10 @@ const GO = `<svg class="chan__go" viewBox="0 0 24 24" aria-hidden="true"><path d
  * calls it as well, to write the static card that stands in for the
  * page when the bundle never runs. `note: false` leaves out the one
  * line of localised prose, which only a running script can fill.
+ *
+ * The link has no aria-label: its own words are its name. It had one,
+ * "Discord: @4lnsz", which left out "Canal principal" and so was not
+ * what a voice-control user reads on the cell.
  */
 export function channelCell(c, { note = true } = {}) {
   // mailto: must not open a tab: target=_blank on it leaves a blank
@@ -49,11 +53,11 @@ export function channelCell(c, { note = true } = {}) {
   // script, so the static card leaves it out with the prose.
   const wait = note && c.app ? `<span class="app-wait" data-i18n="ui.opening" data-i18n-args='${JSON.stringify({ app: c.label })}'></span>` : "";
   const body = c.featured
-    ? `<span class="chan__t"><span class="chan__v">${c.label}</span>${c.value ? `<span class="chan__h">${c.value}</span>` : ""}</span>${note ? `<span class="chan__d app-note" data-i18n="contact.primary"></span>${wait}` : ""}`
-    : `<span class="chan__k">${c.label}</span><span class="chan__v${c.mono ? " chan__v--long" : ""}">${c.value ?? c.label}</span>`;
+    ? `<span class="chan__t"><span class="chan__v">${c.label}</span>${c.value ? ` <span class="chan__h">${c.value}</span>` : ""}</span>${note ? ` <span class="chan__d app-note" data-i18n="contact.primary"></span>${wait}` : ""}`
+    : `<span class="chan__k">${c.label}</span> <span class="chan__v${c.mono ? " chan__v--long" : ""}">${c.value ?? c.label}</span>`;
 
   return `
-    <a class="${cls}" href="${c.url}"${attrs}${appAttr} aria-label="${[c.label, c.value].filter(Boolean).join(": ")}">
+    <a class="${cls}" href="${c.url}"${attrs}${appAttr}>
       ${c.featured ? DISCORD_MARK : ""}
       <span>${body}</span>
       ${GO}

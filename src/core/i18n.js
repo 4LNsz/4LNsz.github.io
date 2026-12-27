@@ -54,8 +54,8 @@ export function t(path, vars) {
 }
 
 /**
- * Paint every [data-i18n] node. Text only — no DOM rebuild, so GSAP
- * survives. A node with `data-i18n-args` (JSON) fills the string's
+ * Paint every [data-i18n] node. Text only, no DOM rebuild, so a row
+ * that has settled stays settled. A node with `data-i18n-args` (JSON) fills the string's
  * placeholders from it.
  */
 export function applyI18n(root = document) {

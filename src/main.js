@@ -1,6 +1,3 @@
-import gsap from "gsap";
-import ScrollTrigger from "gsap/ScrollTrigger";
-
 // The stylesheet is not imported here: index.html links it, so it is in
 // place before the first paint. See the comment beside that link.
 
@@ -22,8 +19,6 @@ import { startClock } from "./sections/clock.js";
 import { playIntro } from "./motion/intro.js";
 import { buildScroll } from "./motion/choreography.js";
 import { initField } from "./motion/field.js";
-
-gsap.registerPlugin(ScrollTrigger);
 
 // Normally a no-op: the inline script in index.html set this before the
 // first paint. It matters when that script gave up waiting and took the
@@ -57,7 +52,6 @@ function render() {
     // the visitor has passed and arms the rest, so nothing is set here.
     field?.repaint();
     field?.layout();
-    ScrollTrigger.refresh();
     buildScroll();
   }
 }
@@ -110,45 +104,27 @@ playIntro();
 /**
  * Web fonts change text metrics, and text metrics change the height of
  * every section and the position of every callout. Nothing waits for
- * them, so re-measure once when they land: the scroll triggers, the
- * leader lines and the lettering the record draws on its canvas.
+ * them, so re-measure once when they land: the leader lines, the career
+ * diagram and the lettering the record draws on its canvas.
  */
 document.fonts?.ready.then(() => {
   field?.layout();
   drawGraph();
-  ScrollTrigger.refresh();
 });
 
 /**
- * ScrollTrigger.refresh() is expensive: it re-measures every trigger.
- * Unthrottled it fired on every resize event, and on mobile the address
- * bar collapsing counts as a resize.
- *
- * So: debounce, and ignore height-only changes on touch, where they are
- * almost always browser chrome rather than a real layout change.
+ * The career diagram is laid out for the width it is given rather than
+ * scaled into it, so a new width means a new drawing. Height alone
+ * changes nothing it depends on, and on a phone the address bar
+ * collapsing is a height change on every scroll.
  */
 let resizeTimer;
 let lastWidth = window.innerWidth;
-let lastHeight = window.innerHeight;
-const coarse = window.matchMedia("(pointer: coarse)").matches;
-
 window.addEventListener("resize", () => {
-  const widthChanged = window.innerWidth !== lastWidth;
-  const heightChanged = window.innerHeight !== lastHeight;
-  if (coarse && !widthChanged && heightChanged) {
-    lastHeight = window.innerHeight;
-    return;
-  }
+  if (window.innerWidth === lastWidth) return;
   lastWidth = window.innerWidth;
-  lastHeight = window.innerHeight;
-
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    // The career diagram is laid out for the width it is given rather
-    // than scaled into it, so a new width means a new drawing.
-    if (widthChanged) drawGraph();
-    ScrollTrigger.refresh();
-  }, 180);
+  resizeTimer = setTimeout(drawGraph, 180);
 });
 
 /**

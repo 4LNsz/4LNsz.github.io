@@ -583,7 +583,9 @@ them that did not depend on a client's code.
   machine.
 - **The sizes come from the machine.** A first run finds where
   all-against-all costs a whole frame, and the eight sizes lead a little
-  past it, so a phone and a desktop both show the crossing.
+  past it, so a phone and a desktop both show the crossing. If the
+  machine was busy during that first run the sizes fall short; the worker
+  sees it at the end and chooses again, up to three times.
 - **Density is held.** The field grows with the sessions. At a fixed area
   the grid is quadratic too, only cheaper, and the caption would be wrong.
 - **The two searches must agree.** The worker throws if they count

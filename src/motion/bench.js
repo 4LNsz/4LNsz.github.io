@@ -32,8 +32,11 @@ export function initBench() {
     on = -1;
     worker = new Worker(new URL("./bench.worker.js", import.meta.url), { type: "module" });
     worker.onmessage = ({ data }) => {
-      if (data.sizes) sizes = data.sizes;
-      else if (data.done) stop();
+      if (data.sizes) {
+        // Sent again when the first choice fell short: a fresh start.
+        sizes = data.sizes;
+        rows = [];
+      } else if (data.done) stop();
       else rows[(at = data.at)] = data.row;
       paint();
     };
@@ -96,7 +99,7 @@ export function initBench() {
     const L = 40, R = W - (narrow ? 16 : 26), T = 26, B = H - 40;
 
     const nf = new Intl.NumberFormat(meta().locale, { maximumFractionDigits: 1 });
-    const top = Math.max(20, ...rows.map((r) => r.all * 1.06));
+    const top = Math.max(20, ...rows.map((r) => r.all * 1.1));
     const right = sizes.at(-1) ?? 1;
     const x = (xAt = (n) => L + (n / right) * (R - L));
     const y = (v) => B - (v / top) * (B - T);
@@ -130,11 +133,10 @@ export function initBench() {
       for (const key of ["all", "grid"]) svgEl(svg, "circle", { class: key + now, cx: x(r.n), cy: y(r[key]), r: 4.5 });
     });
 
-    // Each line is named where it ends, in the space it leaves free: the
-    // curve climbs away from its left, the grid hugs the floor.
+    // Each line is named over its end, clear of it whatever its slope.
     const last = rows.at(-1);
     if (last && !worker && !narrow) {
-      plateLabel(svg, "name", { x: x(last.n) - 20, y: y(last.all) + 1, "text-anchor": "end" }, t("bench.all").toUpperCase());
+      plateLabel(svg, "name", { x: x(last.n) + 5, y: y(last.all) - 14, "text-anchor": "end" }, t("bench.all").toUpperCase());
       plateLabel(svg, "name", { x: x(last.n) + 5, y: y(last.grid) - 14, "text-anchor": "end" }, t("bench.grid").toUpperCase());
     }
     point();

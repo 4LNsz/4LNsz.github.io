@@ -17,7 +17,8 @@ import { BENCH_ROWS } from "../sections/bench.js";
  * old phone alike, and asks neither for more than it can give.
  */
 const FIRST = 1000;
-const PAST = 1.08;
+const PAST = 1.12;
+const TRIES = 3;
 const SEED = 40426;
 const REACH = Math.sqrt(AREA_PER_AGENT) * LINK_SPACING_FACTOR;
 
@@ -67,22 +68,38 @@ const measure = (n) => {
   return { n, all: all.ms, grid: grid.ms, pairs: grid.pairs, allTests: (n * (n - 1)) / 2, gridTests: gridComparisons(points, REACH, side) };
 };
 
+/** The eight sizes for a machine that compares `n` with `n` in `ms`. */
+function sizesFrom({ n, all }) {
+  const crossing = n * Math.sqrt(BUDGET_MS / all);
+  const step = Math.max(100, Math.ceil((crossing * PAST) / BENCH_ROWS / 100) * 100);
+  return Array.from({ length: BENCH_ROWS }, (_, i) => step * (i + 1));
+}
+
+/** Both passes over one set of sizes, telling the page as it goes. */
+function run(sizes) {
+  const best = [];
+  postMessage({ sizes });
+  for (let pass = 0; pass < PASSES; pass++) {
+    sizes.forEach((n, i) => {
+      const row = measure(n);
+      const was = best[i] ?? row;
+      best[i] = { ...row, all: Math.min(row.all, was.all), grid: Math.min(row.grid, was.grid) };
+      postMessage({ at: i, row: best[i] });
+    });
+  }
+  return best.at(-1);
+}
+
 // The first runs of any code are slow, before the engine has compiled it,
 // so the size that sets the scale is measured twice and read once.
 measure(FIRST);
-const perPair = measure(FIRST).all / FIRST ** 2;
-const crossing = Math.sqrt(BUDGET_MS / perPair);
-const step = Math.max(100, Math.ceil((crossing * PAST) / BENCH_ROWS / 100) * 100);
-const sizes = Array.from({ length: BENCH_ROWS }, (_, i) => step * (i + 1));
+let last = measure(FIRST);
 
-postMessage({ sizes });
-const best = [];
-for (let pass = 0; pass < PASSES; pass++) {
-  sizes.forEach((n, i) => {
-    const row = measure(n);
-    const was = best[i] ?? row;
-    best[i] = { ...row, all: Math.min(row.all, was.all), grid: Math.min(row.grid, was.grid) };
-    postMessage({ at: i, row: best[i] });
-  });
+// A machine that was busy just then looks slower than it is, and the
+// sizes stop short of a frame. The largest one has now said how fast it
+// really is, so they are chosen again from that.
+for (let tries = 0; tries < TRIES; tries++) {
+  last = run(sizesFrom(last));
+  if (last.all >= BUDGET_MS) break;
 }
 postMessage({ done: true });

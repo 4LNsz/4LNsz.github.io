@@ -8,6 +8,10 @@
  * one paragraph is a list again. LinkedIn's "top skills" field is not
  * here, for the reason given in the locale files.
  *
+ * [AL] Lisboa Group and Vibe Group are not on that profile yet: the work
+ * there is what Alan said on 2026-12-27, set as a list and not in his
+ * voice, because he did not write the sentences.
+ *
  * Roles, companies, dates, the stack, the languages and the contact
  * channels are not here: build.mjs reads them from the locale files and
  * src/config.js, so the page and the CV cannot disagree. `jobs` is keyed
@@ -30,6 +34,16 @@ export default {
       "Experiência em MySQL/MariaDB, monitoramento de servidores e arquitetura de software de ponta a ponta.",
     ],
     jobs: {
+      "Lisboa Group": {
+        points: [
+          "Novas funcionalidades e sistemas para os servidores.",
+          "Otimização de performance: redução do consumo de CPU e memória e resolução de gargalos.",
+          "Manutenção do que já existe e correção de falhas.",
+        ],
+      },
+      "Vibe Group": {
+        points: ["Em paralelo à Lisboa Group, com o mesmo trabalho: novas funcionalidades, otimização de performance, manutenção e correção."],
+      },
       WinsVue: {
         lead: "Atuei no desenvolvimento e sustentação de ecossistemas de alta complexidade voltados para sistemas de simulação em tempo real (Roleplay) com alta concorrência de usuários. Meu foco principal foi garantir a estabilidade e a escalabilidade de ambientes virtuais dinâmicos, equilibrando a entrega de novas funcionalidades com a saúde da infraestrutura.",
         points: [
@@ -75,6 +89,16 @@ export default {
       "Solid experience with MySQL/MariaDB, server monitoring, and end-to-end software architecture.",
     ],
     jobs: {
+      "Lisboa Group": {
+        points: [
+          "New features and systems for the servers.",
+          "Performance optimization: lower CPU and memory consumption, and bottlenecks resolved.",
+          "Maintenance of what already exists, and fixes.",
+        ],
+      },
+      "Vibe Group": {
+        points: ["Alongside Lisboa Group, with the same work: new features, performance optimization, maintenance and fixes."],
+      },
       WinsVue: {
         lead: "I worked on the development and maintenance of high-complexity ecosystems for real-time simulation systems (Roleplay) with high user concurrency. My primary focus was ensuring the stability and scalability of dynamic virtual environments, effectively balancing the delivery of new features with infrastructure health.",
         points: [

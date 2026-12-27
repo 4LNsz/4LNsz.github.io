@@ -322,7 +322,7 @@ Square corners on every box: doors, buttons, fields, table cells, the diagram's 
 
 Line weights are few. Hairlines are 1px. The brass head rule and the outline of a bubble are 1.5px. Strokes inside a drawing run from 1px (leaders, axes, grid) to 5px (a solid run of work); a hollow run is a 7px ink stroke with a 3.6px stroke of the ground inside it. A label inside a plot stands on a plate of the ground colour cut to its own box, so no rule runs through a word.
 
-Dashes carry meaning. A dashed border is a control that cannot act. A dashed run is time with no employer on the record. The dash-dot line through the stack plates is a drafting centre line.
+Dashes carry meaning. A dashed border is a control that cannot act. A dashed run is time with no employer on the record. A solid run with no node at its end is a job still going. The dash-dot line through the stack plates is a drafting centre line.
 
 Icons are drawn inline as strokes at 2px on a 24-unit grid (the arrow out, the arrow down), sized 16px to 28px, and take the colour of the text beside them.
 

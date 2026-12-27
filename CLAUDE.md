@@ -219,7 +219,12 @@ because the CV implies it, or because a row looks short without it.
 This has gone wrong three times: a first-person manifesto signed with
 his name, a hero bio written for him, and a stack listing Redis,
 Docker, Linux, CI/CD, Turborepo, pnpm, Vite and REST — none of which
-appear in either source. A portfolio is evidence someone is asked about
+appeared in either source. Three of those are on the page now, on other
+grounds: on 2026-12-27 Alan asked for the tools of his current work to be
+added, and what his code leans on was counted before anything went in.
+What it barely uses stayed out, and so did what he has not said he would
+answer for (the note above `stack` in `pt.js` names both). Being used once
+in a repository is not a skill. A portfolio is evidence someone is asked about
 in an interview; an invented line is a question they cannot answer.
 If a fact is missing, ask for it or leave the space out.
 
@@ -435,7 +440,10 @@ file. The Stack drawing grows a plate per row, as wide as the row has
 **Add a path row.** One object in `path.rows` in *every* locale file,
 with `when` (the words), `from` and `to` (`[year, month]`, the same
 dates in a form the diagram can read) and `kind: "study"` if it is not
-a job. Change `when` and `from` / `to` together.
+a job. Change `when` and `from` / `to` together. A job he still has takes
+no `to`: the diagram runs it to the reader's own today, with a node where
+it began and none where it has not ended. When it ends, give it one.
+Jobs may overlap; each is entered from the last one that had finished.
 
 **Add a profile block.** One object in `profile.blocks` in *every* locale
 file, carrying either `items` (lines, for a fact that needs a clause) or

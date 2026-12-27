@@ -214,16 +214,16 @@ export default {
     ],
   },
 
-  // Only technologies named in the CV or on the GitHub profile.
-  // Removed from here: REST, Redis, Linux, Docker, CI/CD, Turborepo,
-  // pnpm and Vite — none appears in either source.
+  // Only what has a source: the CV, the GitHub profile or, since
+  // 2026-12-27, what Alan asked to be added from the work he does today
+  // [AL]. See the Portuguese file for what was left out, and why.
   stack: {
     rows: [
       { name: "Back-end",  items: ["Lua", "Node.js", "TypeScript", "JavaScript"] }, // [CV] WinsVue + [GH]
-      { name: "Front-end", items: ["React", "Vue.js"] },                            // [CV] summary + [GH]
-      { name: "Data",      items: ["MySQL", "MariaDB"] },                            // [CV] summary + [GH]
-      { name: "Platform",  items: ["FiveM", "CFX.RE"] },                             // [GH]
-      { name: "Tooling",   items: ["Git", "VS Code", "Figma"] },                     // [GH] + [CV] top skills
+      { name: "Front-end", items: ["Vue.js", "React", "Vite"] }, // [CV] summary + [GH] + [AL] Vite
+      { name: "Data",      items: ["MySQL", "MariaDB", "oxmysql"] }, // [CV] summary + [GH] + [AL] oxmysql
+      { name: "Platform",  items: ["FiveM", "CFX.RE", "vRP"] }, // [GH] + [AL] vRP
+      { name: "Tooling",   items: ["Git", "VS Code", "Figma", "Turborepo", "pnpm", "Vitest"] }, // [GH] + [CV] top skills + [AL] Turborepo, pnpm, Vitest
     ],
   },
 
@@ -290,6 +290,22 @@ export default {
     // `from` and `to` are [year, month] and repeat `when` in a form the
     // diagram can read. Change one, change the other.
     rows: [
+      {
+        // [AL, 2026-12-27] No `to`: he is still there.
+        when: "Aug 2026 — today",
+        from: [2026, 8],
+        role: "Back-end Developer",
+        org: "Lisboa Group",
+        note: "New features, performance optimization, maintenance and fixes.",
+      },
+      {
+        // [AL, 2026-12-27] Both at once, with the same work.
+        when: "Aug 2026 — today",
+        from: [2026, 8],
+        role: "Back-end Developer",
+        org: "Vibe Group",
+        note: "Alongside Lisboa Group: new features, performance optimization, maintenance and fixes.",
+      },
       {
         when: "Aug 2025 — Apr 2026",
         from: [2025, 8], to: [2026, 4],

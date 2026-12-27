@@ -23,8 +23,8 @@ const W = 250;
 const CX = 104;
 // One item is the smallest plate; each further item adds a step, until
 // the plate is as wide as its column lets it be.
-const R_ONE = 56;
-const R_STEP = 12;
+const R_ONE = 50;
+const R_STEP = 10;
 const R_MAX = 104;
 
 function drawing(rows) {

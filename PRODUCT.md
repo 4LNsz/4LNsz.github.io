@@ -92,6 +92,9 @@ Undecided, and not to be invented:
   portrait;
 
 - a timeline entry for 2018–2022;
+- anything about Lisboa Group and Vibe Group beyond what he said on
+  2026-12-27: since August 2026, both at once, back-end developer, new
+  features, performance, maintenance and fixes;
 - the name and address products are sold under. No store exists today;
   it is a plan `[AL, 2026-10-11]`. The mark has to be ready for it
   without a store name being assumed.

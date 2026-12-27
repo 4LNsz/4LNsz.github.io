@@ -212,16 +212,20 @@ export default {
     ],
   },
 
-  // Somente tecnologias citadas no currículo ou no perfil do GitHub.
-  // Saíram daqui: REST, Redis, Linux, Docker, CI/CD, Turborepo, pnpm e
-  // Vite — nenhuma aparece em qualquer das duas fontes.
+  // Só o que tem fonte: o currículo, o perfil do GitHub ou, desde
+  // 2026-12-27, o que Alan mandou acrescentar do trabalho de hoje [AL].
+  // Desse último entrou o que o código dele usa em peso: Vite, oxmysql,
+  // vRP, Turborepo, pnpm e Vitest. Ficou de fora o que aparece pouco
+  // (Tailwind, Pinia) e o que ele ainda não disse que sustenta numa
+  // entrevista (Python, PowerShell). Vue vem antes de React porque é o
+  // que ele usa hoje.
   stack: {
     rows: [
       { name: "Back-end",    items: ["Lua", "Node.js", "TypeScript", "JavaScript"] }, // [CV] WinsVue + [GH]
-      { name: "Front-end",   items: ["React", "Vue.js"] },                            // [CV] resumo + [GH]
-      { name: "Dados",       items: ["MySQL", "MariaDB"] },                            // [CV] resumo + [GH]
-      { name: "Plataforma",  items: ["FiveM", "CFX.RE"] },                             // [GH]
-      { name: "Ferramentas", items: ["Git", "VS Code", "Figma"] },                     // [GH] + [CV] competências
+      { name: "Front-end",   items: ["Vue.js", "React", "Vite"] }, // [CV] resumo + [GH] + [AL] Vite
+      { name: "Dados",       items: ["MySQL", "MariaDB", "oxmysql"] }, // [CV] resumo + [GH] + [AL] oxmysql
+      { name: "Plataforma",  items: ["FiveM", "CFX.RE", "vRP"] }, // [GH] + [AL] vRP
+      { name: "Ferramentas", items: ["Git", "VS Code", "Figma", "Turborepo", "pnpm", "Vitest"] }, // [GH] + [CV] competências + [AL] Turborepo, pnpm, Vitest
     ],
   },
 
@@ -286,8 +290,27 @@ export default {
     together: "As duas linhas correm juntas",
     fig: "Diagrama da trajetória: trabalho e curso ao longo dos anos.",
     // `from` e `to` são [ano, mês] e repetem `when` em forma que o
-    // diagrama consegue ler. Mudou um, muda o outro.
+    // diagrama consegue ler. Mudou um, muda o outro. Trabalho atual não
+    // tem `to`.
     rows: [
+      {
+        // [AL, 2026-12-27] Empresas, início, função e serviço ditos por
+        // ele. Sem `to`: ainda está lá, e o diagrama desenha a linha até
+        // o dia de hoje.
+        when: "ago 2026 — hoje",
+        from: [2026, 8],
+        role: "Desenvolvedor Back-end",
+        org: "Lisboa Group",
+        note: "Novas funcionalidades, otimização de performance, manutenção e correção.",
+      },
+      {
+        // [AL, 2026-12-27] As duas ao mesmo tempo, com o mesmo serviço.
+        when: "ago 2026 — hoje",
+        from: [2026, 8],
+        role: "Desenvolvedor Back-end",
+        org: "Vibe Group",
+        note: "Em paralelo à Lisboa Group: novas funcionalidades, otimização de performance, manutenção e correção.",
+      },
       {
         when: "ago 2025 — abr 2026",
         from: [2025, 8], to: [2026, 4],

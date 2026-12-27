@@ -19,6 +19,14 @@ import { cvHref } from "./cv.js";
 /** [year, month] to a fraction of a year; `end` lands on the month's last day. */
 const at = ([y, m], end) => y + (end ? m : m - 1) / 12;
 
+/** Where a run stops. One with no `to` has not stopped: it reaches the
+ *  day the visitor is reading, by their own clock. */
+const endOf = (r) => {
+  if (r.to) return at(r.to, true);
+  const now = new Date();
+  return now.getFullYear() + (now.getMonth() + now.getDate() / 31) / 12;
+};
+
 /**
  * Laid out for the width it is given rather than scaled into it, so the
  * lettering stays the size it was set at. Called again on resize, and
@@ -29,7 +37,7 @@ export function drawGraph() {
   const host = document.getElementById("path-graph");
   if (!host) return;
 
-  const rows = (t("path.rows") ?? []).filter((r) => r.from && r.to);
+  const rows = (t("path.rows") ?? []).filter((r) => r.from);
   if (!rows.length) return host.remove();
 
   const W = Math.max(280, Math.round(host.clientWidth));
@@ -42,7 +50,7 @@ export function drawGraph() {
   const since = t("path.sinceYear");
   const work = rows.filter((r) => r.kind !== "study").sort((a, b) => at(a.from) - at(b.from));
   const A = Math.min(since ?? Infinity, ...rows.map((r) => r.from[0]));
-  const B = Math.ceil(Math.max(...rows.map((r) => at(r.to, true))) * 4 + 1) / 4;
+  const B = Math.ceil(Math.max(...rows.map(endOf)) * 4 + 1) / 4;
   const x = (v) => PAD_L + ((v - A) / (B - A)) * (W - PAD_L - PAD_R);
   // One row per house, in the order the record lists them, and one more
   // underneath for the stretch that has no house.
@@ -89,14 +97,14 @@ export function drawGraph() {
 
   // study: a hollow run
   for (const r of rows.filter((r) => r.kind === "study")) {
-    const a = x(at(r.from)), b = x(at(r.to, true)), yy = yRun(r);
+    const a = x(at(r.from)), b = x(endOf(r)), yy = yRun(r);
     svgEl(svg, "line", { class: "study", x1: a, y1: yy, x2: b, y2: yy });
     svgEl(svg, "line", { class: "study-in", x1: a + 2, y1: yy, x2: b - 2, y2: yy });
 
     // where it overlaps the work
     if (work.length) {
       const o0 = Math.max(at(r.from), at(work[0].from));
-      const o1 = Math.min(at(r.to, true), at(work[work.length - 1].to, true));
+      const o1 = Math.min(endOf(r), Math.max(...work.map(endOf)));
       if (o1 - o0 > 0.4) {
         svgEl(svg, "path", { class: "brk", d: `M${x(o0)} ${yy + 9}v8M${x(o1)} ${yy + 9}v8` });
         const text = t("path.together").toUpperCase();
@@ -106,13 +114,16 @@ export function drawGraph() {
     }
   }
 
-  // work: solid runs, and the moves between them
-  work.forEach((r, i) => {
-    const next = work[i + 1];
-    if (next) svgEl(svg, "line", { class: "hop", x1: x(at(r.to, true)), y1: yRun(r), x2: x(at(next.from)), y2: yRun(next) });
-  });
-  for (const r of work) svgEl(svg, "line", { class: "work", x1: x(at(r.from)), y1: yRun(r), x2: x(at(r.to, true)), y2: yRun(r) });
-  for (const r of work) for (const v of [at(r.from), at(r.to, true)]) svgEl(svg, "circle", { class: "node", cx: x(v), cy: yRun(r), r: 5.5 });
+  // work: solid runs, and the moves between them. A move leaves from the
+  // last job that had ended when the next began, so two that began
+  // together both leave from the same one.
+  for (const r of work) {
+    const before = work.filter((w) => endOf(w) <= at(r.from)).sort((a, b) => endOf(b) - endOf(a))[0];
+    if (before) svgEl(svg, "line", { class: "hop", x1: x(endOf(before)), y1: yRun(before), x2: x(at(r.from)), y2: yRun(r) });
+  }
+  for (const r of work) svgEl(svg, "line", { class: "work", x1: x(at(r.from)), y1: yRun(r), x2: x(endOf(r)), y2: yRun(r) });
+  // A node is a beginning or an end. A job still going has only the one.
+  for (const r of work) for (const v of r.to ? [at(r.from), endOf(r)] : [at(r.from)]) svgEl(svg, "circle", { class: "node", cx: x(v), cy: yRun(r), r: 5.5 });
 
   // the key
   let H = foot + 16;
